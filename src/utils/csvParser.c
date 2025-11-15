@@ -3,36 +3,36 @@
 void parseUserCSV(const char *filename, UserList *list) {
     list->length = 0;
 
-    START(filename);     
-    SetCSVMode(true);   
+    startCharacter(filename);     
+    setCSVMode(true);   
 
     //skip header
-    STARTWORD();         
-    ADVANCEWORD();       
-    ADVANCEWORD();       
-    ADVANCEWORD();       
-    ADVANCEWORD();
-    ADVANCEWORD();       
+    startWord();         
+    advanceWord();       
+    advanceWord();       
+    advanceWord();       
+    advanceWord();
+    advanceWord();       
 
     while (!EOP) {
         User u;
 
         copyWordToString(currentWord, u.id, sizeof(u.id));
-        ADVANCEWORD();
+        advanceWord();
 
         copyWordToString(currentWord, u.username, sizeof(u.username));
-        ADVANCEWORD();
+        advanceWord();
 
         copyWordToString(currentWord, u.password, sizeof(u.password));
-        ADVANCEWORD();
+        advanceWord();
 
         u.karma = wordToInt(currentWord);
-        ADVANCEWORD();
+        advanceWord();
 
         copyWordToString(currentWord, u.created_at, sizeof(u.created_at));
 
         list->buffer[list->length++] = u;
 
-        STARTWORD();
+        startWord();
     }
 }

@@ -6,7 +6,7 @@ boolean EOP;
 static FILE *pita = NULL;
 static int retval;
 
-void START(const char *filename) {
+void startCharacter(const char *filename) {
     if (pita != NULL && pita != stdin) {
         fclose(pita);
     }
@@ -25,10 +25,10 @@ void START(const char *filename) {
         }
     }
 
-    ADVANCE();
+    advanceCharacter();
 }
 
-void ADVANCE() {
+void advanceCharacter() {
     retval = fscanf(pita, "%c", &currentChar);
 
     if (retval == EOF) {

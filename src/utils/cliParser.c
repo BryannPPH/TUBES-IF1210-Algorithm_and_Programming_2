@@ -7,13 +7,13 @@
 void getCommand(char *cmd) {
     int pos = 0; 
 
-    START(NULL);   
+    startCharacter(NULL);   
 
     while (currentChar == '\n' || currentChar == BLANK) {
-        ADVANCE();
+        advanceCharacter();
     }
 
-    STARTWORD();
+    startWord();
 
     while (!EndWord) {
         for (int i = 0; i < currentWord.Length; i++) {
@@ -26,7 +26,7 @@ void getCommand(char *cmd) {
             cmd[pos++] = ' ';
         }
 
-        ADVANCEWORD();
+        advanceWord();
     }
 
     if (pos > 0 && cmd[pos-1] == ' ') pos--;

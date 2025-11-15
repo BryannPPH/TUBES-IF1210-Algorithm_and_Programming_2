@@ -9,8 +9,8 @@
 extern char currentChar;
 extern boolean EOP;
 
-void START(const char *filename);
+void startCharacter(const char *filename);
 
-void ADVANCE();
+void advanceCharacter();
 
 #endif

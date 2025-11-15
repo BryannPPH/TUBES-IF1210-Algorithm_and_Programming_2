@@ -3,6 +3,6 @@
 
 #define MAX_COMMAND 256
 
-void getCommand(char *cmd);
+void getCommand(char *command);
 
 #endif
