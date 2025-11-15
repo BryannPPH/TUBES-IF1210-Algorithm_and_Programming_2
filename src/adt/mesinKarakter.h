@@ -1,0 +1,16 @@
+#ifndef MESINKARAKTER_H
+#define MESINKARAKTER_H
+
+#include <stdio.h>
+#include "boolean.h"
+
+#define MARK ';'
+
+extern char currentChar;
+extern bool EOP;
+
+void START(const char *filename);
+
+void ADVANCE();
+
+#endif
