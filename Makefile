@@ -15,13 +15,15 @@
 TARGET      := bin/main
 SRC_DIR     := src
 BUILD_DIR   := build
+INCLUDE_DIR := include
+INCLUDE_DIRS := $(shell find $(INCLUDE_DIR) -type d)
 
 SRC_FILES   := $(shell find $(SRC_DIR) -name "*.c")
 OBJ_FILES   := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC_FILES))
 
 # Compiler and Flags
 CC          := gcc
-CFLAGS      := -Wall -Wextra -I$(SRC_DIR)
+CFLAGS      := -Wall -Wextra $(addprefix -I,$(INCLUDE_DIRS))
 DEBUG_FLAGS := -g
 
 # Define phony targets
