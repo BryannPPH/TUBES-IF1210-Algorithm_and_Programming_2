@@ -7,7 +7,7 @@
 #define MARK ';'
 
 extern char currentChar;
-extern bool EOP;
+extern boolean EOP;
 
 void START(const char *filename);
 
