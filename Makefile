@@ -61,3 +61,5 @@ clean-bin:
 	rm -rf bin
 
 clean-all: clean clean-bin
+
+a: clean run

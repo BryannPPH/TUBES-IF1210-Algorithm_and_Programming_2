@@ -20,7 +20,7 @@ void IgnoreBlanks() {
 
 void CopyWord() {
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK && currentChar != '\n')
+    while (currentChar != BLANK && currentChar != MARK)
     {
         if (currentWord.Length < NMax)
         {
@@ -69,8 +69,6 @@ void CopyWordCSV() {
 }
 
 void STARTWORD() {
-    START(NULL);
-
     if (CSV_MODE)
         IgnoreCSVDelimiter();
     else
