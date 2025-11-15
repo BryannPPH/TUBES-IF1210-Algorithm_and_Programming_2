@@ -5,13 +5,14 @@
 int main() {
     char command[MAX_COMMAND];
 
-    for(;;) {
+    while(run) {
         printf(">> ");
-        fflush(stdout);
 
         getCommand(command);
 
         if (command[0] == '\0') continue;
+
+        processCommand(command);
 
         printf("command: %s\n", command);
     }

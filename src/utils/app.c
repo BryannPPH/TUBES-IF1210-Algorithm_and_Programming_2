@@ -1,5 +1,9 @@
 #include <stdio.h>
+
+#include "app.h"
 #include "cliParser.h"
+
+boolean run = true;
 
 int compareString(char *a, char *b) {
     int i = 0;
@@ -8,4 +12,10 @@ int compareString(char *a, char *b) {
         i++;
     }
     return (a[i] == b[i]);
+}
+
+void processCommand(char *command) {
+    if (compareString(command, "q")) {
+        run = false;
+    }
 }
