@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <string.h>
 
 #include "mesinKata.h"
 
@@ -12,18 +11,15 @@ void SetCSVMode(boolean mode) {
 }
 
 void IgnoreBlanks() {
-    while (currentChar == BLANK)
-    {
+    while (currentChar == BLANK) {
         ADVANCE();
     }
 }
 
 void CopyWord() {
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK)
-    {
-        if (currentWord.Length < NMax)
-        {
+    while (currentChar != BLANK && currentChar != MARK) {
+        if (currentWord.Length < NMax) {
             currentWord.TabWord[currentWord.Length++] = currentChar;
             ADVANCE();
         }
@@ -34,8 +30,7 @@ void CopyWord() {
 }
 
 void IgnoreCSVDelimiter() {
-    while (currentChar == ',' || currentChar == '\n')
-    {
+    while (currentChar == ',' || currentChar == '\n') {
         ADVANCE();
     }
 }
@@ -46,18 +41,15 @@ void CopyWordCSV() {
     if (currentChar == '"') {
         ADVANCE();
 
-        while (currentChar != '"' && currentChar != MARK && currentChar != EOF && i < NMax - 1)
-        {
+        while (currentChar != '"' && currentChar != MARK && currentChar != EOF && i < NMax - 1) {
             currentWord.TabWord[i++] = currentChar;
             ADVANCE();
         }
 
         if (currentChar == '"') ADVANCE();  
         if (currentChar == ',') ADVANCE();
-    }
-    else {
-        while (currentChar != ',' && currentChar != '\n' && currentChar != MARK && i < NMax - 1)
-        {
+    } else {
+        while (currentChar != ',' && currentChar != '\n' && currentChar != MARK && i < NMax - 1) {
             currentWord.TabWord[i++] = currentChar;
             ADVANCE();
         }
@@ -69,17 +61,15 @@ void CopyWordCSV() {
 }
 
 void STARTWORD() {
-    if (CSV_MODE)
+    if (CSV_MODE) {
         IgnoreCSVDelimiter();
-    else
+    } else {
         IgnoreBlanks();
-
-    if (currentChar == MARK)
-    {
-        EndWord = true;
     }
-    else
-    {
+
+    if (currentChar == MARK) {
+        EndWord = true;
+    } else {
         EndWord = false;
         if (CSV_MODE) CopyWordCSV();
         else CopyWord();
@@ -87,17 +77,16 @@ void STARTWORD() {
 }
 
 void ADVANCEWORD() {
-    if (CSV_MODE)
+    if (CSV_MODE) {
         IgnoreCSVDelimiter();
-    else
+    } else {
         IgnoreBlanks();
+    }
 
-    if (currentChar == MARK)
-    {
+    if (currentChar == MARK) {
         EndWord = true;
     }
-    else
-    {
+    else {
         EndWord = false;
         if (CSV_MODE) CopyWordCSV();
         else CopyWord();
@@ -128,7 +117,9 @@ int wordToInt(Word w) {
 }
 
 void copyWordToString(Word w, char *dest, int maxlen) {
-    int len = (w.Length < maxlen - 1) ? w.Length : maxlen - 1;
-    memcpy(dest, w.TabWord, len);
-    dest[len] = '\0';
+    int i;
+    for (i = 0; i < w.Length && i < maxlen - 1; i++) {
+        dest[i] = w.TabWord[i];
+    }
+    dest[i] = '\0';
 }
