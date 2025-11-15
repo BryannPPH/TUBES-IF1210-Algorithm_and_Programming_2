@@ -4,10 +4,10 @@
 
 boolean EndWord;
 Word currentWord;
-boolean CSV_MODE = false;
+boolean CSV = false;
 
 void setCSVMode(boolean mode) {
-    CSV_MODE = mode;
+    CSV = mode;
 }
 
 void ignoreBlanks() {
@@ -61,7 +61,7 @@ void copyWordCSV() {
 }
 
 void startWord() {
-    if (CSV_MODE) {
+    if (CSV) {
         ignoreCSVDelimiter();
     } else {
         ignoreBlanks();
@@ -71,13 +71,13 @@ void startWord() {
         EndWord = true;
     } else {
         EndWord = false;
-        if (CSV_MODE) copyWordCSV();
+        if (CSV) copyWordCSV();
         else copyWord();
     }
 }
 
 void advanceWord() {
-    if (CSV_MODE) {
+    if (CSV) {
         ignoreCSVDelimiter();
     } else {
         ignoreBlanks();
@@ -88,10 +88,10 @@ void advanceWord() {
     }
     else {
         EndWord = false;
-        if (CSV_MODE) copyWordCSV();
+        if (CSV) copyWordCSV();
         else copyWord();
 
-        if (!CSV_MODE) ignoreBlanks();
+        if (!CSV) ignoreBlanks();
     }
 }
 
