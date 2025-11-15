@@ -3,6 +3,9 @@
 
 #include "boolean.h"
 
+#define RED 0
+#define BLACK 1
+
 typedef struct SetNode {
     boolean color;
     int id;
@@ -18,9 +21,9 @@ typedef struct Set {
     int size;
 } Set;
 
-Set *set_init();
+Set *set_create();
 
-void set_del(Set *s);
+void set_delete(Set *s);
 
 boolean set_contains(Set *s, int obj_id);
 
