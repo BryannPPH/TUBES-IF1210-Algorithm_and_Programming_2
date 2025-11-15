@@ -17,21 +17,21 @@ extern boolean EndWord;
 
 extern boolean CSV;
 
-void SetCSVMode(boolean mode);
+void setCSVMode(boolean mode);
 
 // For CLI
-void IgnoreBlanks();    
+void ignoreBlanks();    
 
-void STARTWORD();
+void startWord();
 
-void ADVANCEWORD();
+void advanceWord();
 
-void CopyWord();
+void copyWord();
 
 // For CSV
-void IgnoreCSVDelimiter();
+void ignoreCSVDelimiter();
 
-void CopyWordCSV();
+void copyWordCSV();
 
 // Helpers
 int wordToInt(Word w);

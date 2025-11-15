@@ -6,22 +6,22 @@ boolean EndWord;
 Word currentWord;
 boolean CSV_MODE = false;
 
-void SetCSVMode(boolean mode) {
+void setCSVMode(boolean mode) {
     CSV_MODE = mode;
 }
 
-void IgnoreBlanks() {
+void ignoreBlanks() {
     while (currentChar == BLANK) {
-        ADVANCE();
+        advanceCharacter();
     }
 }
 
-void CopyWord() {
+void copyWord() {
     currentWord.Length = 0;
     while (currentChar != BLANK && currentChar != MARK) {
         if (currentWord.Length < NMax) {
             currentWord.TabWord[currentWord.Length++] = currentChar;
-            ADVANCE();
+            advanceCharacter();
         }
         else
             break;
@@ -29,58 +29,58 @@ void CopyWord() {
     currentWord.TabWord[currentWord.Length] = '\0';
 }
 
-void IgnoreCSVDelimiter() {
+void ignoreCSVDelimiter() {
     while (currentChar == ',' || currentChar == '\n') {
-        ADVANCE();
+        advanceCharacter();
     }
 }
 
-void CopyWordCSV() {
+void copyWordCSV() {
     int i = 0;
 
     if (currentChar == '"') {
-        ADVANCE();
+        advanceCharacter();
 
         while (currentChar != '"' && currentChar != MARK && currentChar != EOF && i < NMax - 1) {
             currentWord.TabWord[i++] = currentChar;
-            ADVANCE();
+            advanceCharacter();
         }
 
-        if (currentChar == '"') ADVANCE();  
-        if (currentChar == ',') ADVANCE();
+        if (currentChar == '"') advanceCharacter();  
+        if (currentChar == ',') advanceCharacter();
     } else {
         while (currentChar != ',' && currentChar != '\n' && currentChar != MARK && i < NMax - 1) {
             currentWord.TabWord[i++] = currentChar;
-            ADVANCE();
+            advanceCharacter();
         }
-        if (currentChar == ',') ADVANCE();
+        if (currentChar == ',') advanceCharacter();
     }
 
     currentWord.Length = i;
     currentWord.TabWord[i] = '\0';
 }
 
-void STARTWORD() {
+void startWord() {
     if (CSV_MODE) {
-        IgnoreCSVDelimiter();
+        ignoreCSVDelimiter();
     } else {
-        IgnoreBlanks();
+        ignoreBlanks();
     }
 
     if (currentChar == MARK) {
         EndWord = true;
     } else {
         EndWord = false;
-        if (CSV_MODE) CopyWordCSV();
-        else CopyWord();
+        if (CSV_MODE) copyWordCSV();
+        else copyWord();
     }
 }
 
-void ADVANCEWORD() {
+void advanceWord() {
     if (CSV_MODE) {
-        IgnoreCSVDelimiter();
+        ignoreCSVDelimiter();
     } else {
-        IgnoreBlanks();
+        ignoreBlanks();
     }
 
     if (currentChar == MARK) {
@@ -88,10 +88,10 @@ void ADVANCEWORD() {
     }
     else {
         EndWord = false;
-        if (CSV_MODE) CopyWordCSV();
-        else CopyWord();
+        if (CSV_MODE) copyWordCSV();
+        else copyWord();
 
-        if (!CSV_MODE) IgnoreBlanks();
+        if (!CSV_MODE) ignoreBlanks();
     }
 }
 
