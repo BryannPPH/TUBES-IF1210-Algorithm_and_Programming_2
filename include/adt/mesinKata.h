@@ -33,6 +33,7 @@ void IgnoreCSVDelimiter();
 
 void CopyWordCSV();
 
+// Helpers
 int wordToInt(Word w);
 
 void copyWordToString(Word w, char *dest, int maxlen);
