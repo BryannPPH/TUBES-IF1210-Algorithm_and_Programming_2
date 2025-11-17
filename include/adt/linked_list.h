@@ -12,7 +12,7 @@ typedef struct Node {
 } Node;
 
 typedef struct List {
-    Node *first; // Head/elemen (node) pertama
+    Node *first; // Head / first element (node)
     Node *last; // Last element (node)
     int length;
 } List;
