@@ -112,13 +112,14 @@ void *list_removeFirst(List *list) {
 
         return data;
     } else {
-        int data = list->first->data;
+        void *data = list->first->data;
         node_delete(list->first->prev);
 
         list->first = list->first->next;
         list->first->prev = NULL;
 
         list->length--;
+        return data;
     }
 }
 
@@ -150,7 +151,7 @@ void *list_removeAt(List *list, int index) {
 
     Node *temp = list->first;
     for (int i = 0; i < index; i++) temp = temp->next;
-    int data = temp->data;
+    void *data = temp->data;
 
     if (temp->prev) temp->prev->next = temp->next;
     if (temp->next) temp->next->prev = temp->prev;
@@ -188,7 +189,7 @@ void list_setLast(List *list, void *data) {
     list->last->data = data;
 }
 
-void list_setAt(List *list, int index, void *data) {
+void list_setAt(List *list, void *data, int index) {
     if (index < 0 || index >= list->length) return;
     
     Node *temp = list->first;

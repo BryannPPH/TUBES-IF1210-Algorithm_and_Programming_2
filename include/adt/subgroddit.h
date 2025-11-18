@@ -13,15 +13,13 @@ typedef struct Subgroddit {
     List *posts;
 } Subgroddit;
 
-extern Subgroddit *subgrodditList[MAX_SUB_ID];
-
 /**
  * @brief Array of pointers ke objek Subgroddit.
  * Konsepnya subgrodditList[id] -> Subgroddit dengan id sesuai indexnya.
  * 
  * Kalau ga ada, subgrodditList[id] == NULL
  */
-extern Subgroddit **subgrodditList;
+extern Subgroddit *subgrodditList[MAX_SUB_ID];
 
 Subgroddit *subgroddit_create(Subgroddit **subgrodditList, int id, char *name);
 

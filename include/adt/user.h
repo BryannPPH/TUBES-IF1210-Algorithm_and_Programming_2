@@ -23,7 +23,7 @@ typedef struct User {
  * 
  * Kalau ga ada, userList[id] == NULL
  */
-extern User **userList;
+extern User *userList[MAX_USER_ID];
 
 User *user_create(User **userList, int id, char *username, char *password, TimeStamp created_at, int karma);
 

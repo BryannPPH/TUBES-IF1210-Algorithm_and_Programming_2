@@ -1,5 +1,7 @@
 #include "comment.h"
+
 #include "user.h"
+#include "string_utils.h"
 
 Comment *comment_create(int id, int post_id, int author_id, int parent_comment_id, TimeStamp created_at) {
     Comment *c = (Comment *)malloc(sizeof(Comment));
@@ -83,7 +85,7 @@ void comment_addVote(Comment *comment, int user_id, VoteType type) {
     Vote *existingVote = list_find(comment->votes, newVote, vote_cmpById);
 
     if (existingVote != NULL) {
-        if (existingVote->type = type) {
+        if (existingVote->type == type) {
             vote_delete(newVote);
             return;
         }

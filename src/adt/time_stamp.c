@@ -1,5 +1,7 @@
 #include "time_stamp.h"
 
+#include <stdio.h>
+
 TimeStamp timeStamp_now() {
     TimeStamp ts;
     time(&ts.epoch);
@@ -42,7 +44,7 @@ boolean timeStamp_earlier(TimeStamp t1, TimeStamp t2) {
     return difftime(t1.epoch, t2.epoch) < 0;
 }
 
-int timeStamp_cmp(void *t1, void *t2) {
+int timeStamp_cmp(const void *t1, const void *t2) {
     TimeStamp *ts1 = (TimeStamp *)t1;
     TimeStamp *ts2 = (TimeStamp *)t2;
 

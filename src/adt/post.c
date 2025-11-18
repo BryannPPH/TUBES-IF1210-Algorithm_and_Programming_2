@@ -1,6 +1,8 @@
 #include "post.h"
+
 #include "comment.h"
 #include "user.h"
+#include "string_utils.h"
 
 Post *postList[POST_MAX_ID] = { NULL };
 
@@ -107,7 +109,7 @@ void post_addVote(Post *post, int user_id, VoteType type) {
     Vote *existingVote = list_find(post->votes, newVote, vote_cmpById);
 
     if (existingVote != NULL) {
-        if (existingVote->type = type) {
+        if (existingVote->type == type) {
             vote_delete(newVote);
             return;
         }
