@@ -1,63 +1,10 @@
-#ifndef KONFIGURASI_H
-#define KONFIGURASI_H
+#ifndef SOCIAL_H
+#define SOCIAL_H
 
 #include "boolean.h"
 #include "linked_list.h"
-#include "time_stamp.h"
 
-#define DEFAULT_MAX_LENGTH 256
-#define CONTENT_MAX_LENGTH 1024
-#define PASWORD_MAX_LENGTH 21
-#define TIME_STAMP_LENGTH 20
-#define MAX_ID 1000
-
-typedef struct User {
-    int id;
-    char username[DEFAULT_MAX_LENGTH]; 
-    char password[PASWORD_MAX_LENGTH];
-    TimeStamp created_at;
-    int karma;
-    time_t t;
-    List *posts;
-    List *votes;
-} User;
-
-typedef struct Subgroddit {
-    int id;
-    char name[DEFAULT_MAX_LENGTH];
-    List *posts_new;
-    List *posts_hot;
-} Subgroddit;
-
-typedef struct Post {
-    int id;
-    int post_id;
-    int subgroddit_id;
-    int author_id;
-    char title[DEFAULT_MAX_LENGTH];
-    char content[CONTENT_MAX_LENGTH];
-    TimeStamp created_at;
-    int upvotes;
-    int downvotes;
-    List *comments;
-} Post;
-
-typedef struct Comment {
-    int id;
-    int upvotes;
-    int downvotes;
-    int post_id;
-    int author_id;
-    int parent_comment_id;
-    char content[CONTENT_MAX_LENGTH];
-    TimeStamp created_at;
-    List *replies;
-} Comment;
-
-typedef enum VoteType {
-    UPVOTE,
-    DOWNVOTE
-} VoteType;
+# define MAX_ID 1000
 
 typedef struct Social {
     boolean matrix[MAX_ID][MAX_ID];

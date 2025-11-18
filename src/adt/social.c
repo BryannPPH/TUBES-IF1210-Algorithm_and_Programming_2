@@ -1,4 +1,4 @@
-#include "konfigurasi.h"
+#include "social.h"
 
 // True jika x mengikuti y (x following y) [X -> Y]
 boolean social_following(Social *social, int x, int y) {
@@ -44,7 +44,9 @@ List *social_getFollowing(Social *social, int x) {
 
     for (int y = 0; y < MAX_ID; y++) {
         if (social->matrix[x][y]) {
-            list_insertLast(followingList, y);
+            int *id = malloc(sizeof(int));
+            *id = y;
+            list_insertLast(followingList, id);
         }
     }
 
@@ -60,7 +62,9 @@ List *social_getFollowers(Social *social, int x) {
 
     for (int y = 0; y < MAX_ID; y++) {
         if (social->matrix[y][x]) {
-            list_insertLast(followerList, y);
+            int *id = malloc(sizeof(int));
+            *id = y;
+            list_insertLast(followerList, id);
         }
     }
 

@@ -1,7 +1,7 @@
 #include "user.h"
 
 #include <stdio.h>
-
+#include "string_utils.h"
 
 User *userList[MAX_USER_ID] = { NULL };
 
@@ -11,8 +11,8 @@ User *user_create(User **userList, int id, char *username, char *password, TimeS
         return NULL;
     }
     newUser->id = id;
-    snprintf(newUser->username, DEFAULT_MAX_LENGTH, "%s", username);
-    snprintf(newUser->password, PASWORD_MAX_LENGTH, "%s", password);
+    str_copy(newUser->username, username, USERNAME_MAX_LENGTH);
+    str_copy(newUser->password, password, PASSWORD_MAX_LENGTH);
     newUser->created_at = created_at;
     newUser->karma = karma;
     userList[id] = newUser;
@@ -28,7 +28,7 @@ void user_delete(User **userList, int id) {
 
 boolean user_usernameAvailable(User **userList, char *username) {
     for (int i = 0; i < MAX_USER_ID; i++) {
-        if (userList[i] != NULL && strcmp(userList[i]->username, username) == 0) {
+        if (userList[i] != NULL && str_compare(userList[i]->username, username) == 0) {
             return false;
         }
     }
@@ -37,7 +37,7 @@ boolean user_usernameAvailable(User **userList, char *username) {
 
 User *user_getByUsername(User **userList, char *username) {
     for (int i = 0; i < MAX_USER_ID; i++) {
-        if (userList[i] != NULL && strcmp(userList[i]->username, username) == 0) {
+        if (userList[i] != NULL && str_compare(userList[i]->username, username) == 0) {
             return userList[i];
         }
     }
