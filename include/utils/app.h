@@ -2,7 +2,6 @@
 #define APP_H
 
 #include "boolean.h"
-#include "user.h"
 #include "cliParser.h"
 #include "csvParser.h"
 
