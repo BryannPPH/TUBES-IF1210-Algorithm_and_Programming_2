@@ -1,5 +1,5 @@
-#ifndef POST_COMMENT_H
-#define POST_COMMENT_H
+#ifndef POST_H
+#define POST_H
 
 #include "linked_list.h"
 #include "time_stamp.h"
