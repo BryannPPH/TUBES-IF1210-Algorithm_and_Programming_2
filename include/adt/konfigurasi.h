@@ -3,9 +3,8 @@
 
 #include "boolean.h"
 #include "linked_list.h"
+#include "time_stamp.h"
 
-#define UID_LENGTH 8
-#define ID_LENGTH 5
 #define DEFAULT_MAX_LENGTH 256
 #define CONTENT_MAX_LENGTH 1024
 #define PASWORD_MAX_LENGTH 21
@@ -14,18 +13,17 @@
 
 typedef struct User {
     int id;
-    int karma;
-    char user_id[UID_LENGTH];
     char username[DEFAULT_MAX_LENGTH]; 
     char password[PASWORD_MAX_LENGTH];
-    char created_at[TIME_STAMP_LENGTH];
+    TimeStamp created_at;
+    int karma;
+    time_t t;
     List *posts;
     List *votes;
 } User;
 
 typedef struct Subgroddit {
     int id;
-    char subgroddit_id[ID_LENGTH];
     char name[DEFAULT_MAX_LENGTH];
     List *posts_new;
     List *posts_hot;
@@ -33,12 +31,12 @@ typedef struct Subgroddit {
 
 typedef struct Post {
     int id;
-    char post_id[ID_LENGTH];
-    char subgroddit_id[ID_LENGTH];
-    char author_id[UID_LENGTH];
+    int post_id;
+    int subgroddit_id;
+    int author_id;
     char title[DEFAULT_MAX_LENGTH];
     char content[CONTENT_MAX_LENGTH];
-    char created_at[TIME_STAMP_LENGTH];
+    TimeStamp created_at;
     int upvotes;
     int downvotes;
     List *comments;
@@ -48,11 +46,11 @@ typedef struct Comment {
     int id;
     int upvotes;
     int downvotes;
-    char post_id[ID_LENGTH];
-    char author_id[UID_LENGTH];
-    char parent_comment_id[ID_LENGTH];
+    int post_id;
+    int author_id;
+    int parent_comment_id;
     char content[CONTENT_MAX_LENGTH];
-    char created_at[TIME_STAMP_LENGTH];
+    TimeStamp created_at;
     List *replies;
 } Comment;
 

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-Node* node_create(int data) { 
+Node* node_create(void *data) { 
     Node *pNode = malloc(sizeof(Node));
     if(!pNode) {
         fprintf(stderr, "Failed to initialize Node Linked List.\n");
@@ -45,7 +45,7 @@ void list_delete(List *list) {
     }
 }
 
-void list_insertFirst(List *list, int data) {
+void list_insertFirst(List *list, void *data) {
     Node *pNode = node_create(data);
     if (!pNode) return;
 
@@ -61,7 +61,7 @@ void list_insertFirst(List *list, int data) {
     list->length++;
 }
 
-void list_insertLast(List *list, int data) {
+void list_insertLast(List *list, void *data) {
     Node *pNode = node_create(data);
     if (!pNode) return;
 
@@ -77,7 +77,7 @@ void list_insertLast(List *list, int data) {
     list->length++;
 }
 
-void list_insertAt(List *list, int data, int index) {
+void list_insertAt(List *list, void *data, int index) {
     if (index < 0 || index > list->length) return;
     if (index == 0) {
         list_insertFirst(list, data);
@@ -100,10 +100,10 @@ void list_insertAt(List *list, int data, int index) {
     list->length++;
 }
 
-int list_removeFirst(List *list) {
-    if (list->length == 0) return -1;
+void *list_removeFirst(List *list) {
+    if (list->length == 0) return NULL;
     if (list->length == 1) {
-        int data = list->first->data;
+        void *data = list->first->data;
         node_delete(list->first);
 
         list->first = NULL;
@@ -122,10 +122,10 @@ int list_removeFirst(List *list) {
     }
 }
 
-int list_removeLast(List *list) {
-    if (list->length == 0) return -1;
+void *list_removeLast(List *list) {
+    if (list->length == 0) return NULL;
     if (list->length == 1) {
-        int data = list->last->data;
+        void *data = list->last->data;
         node_delete(list->last);
         
         list->first = NULL;
@@ -133,7 +133,7 @@ int list_removeLast(List *list) {
         list->length = 0;
         return data;
     } else {
-        int data = list->last->data;
+        void *data = list->last->data;
         node_delete(list->last->next);
 
         list->last = list->last->prev;
@@ -143,8 +143,8 @@ int list_removeLast(List *list) {
     }
 }
 
-int list_removeAt(List *list, int index) {
-    if (index < 0 || index >= list->length) return -1;
+void *list_removeAt(List *list, int index) {
+    if (index < 0 || index >= list->length) return NULL;
     if (index == 0) return list_removeFirst(list);
     if (index == list->length - 1) return list_removeLast(list);
 
@@ -160,40 +160,82 @@ int list_removeAt(List *list, int index) {
     return data;
 }
 
-int list_getFirst(List *list) {
-    if (list->length == 0) return -1;
+void *list_getFirst(List *list) {
+    if (list->length == 0) return NULL;
     return list->first->data;
 }
 
-int list_getLast(List *list) {
-    if (list->length == 0) return -1;
+void *list_getLast(List *list) {
+    if (list->length == 0) return NULL;
     return list->last->data;
 }
 
-int list_getAt(List *list, int index) {
-    if (index < 0 || index >= list->length) return -1;
+void *list_getAt(List *list, int index) {
+    if (index < 0 || index >= list->length) return NULL;
     
     Node *temp = list->first;
     for (int i = 0; i < index; i++) temp = temp->next;
     return temp->data;
 }
 
-int list_setFirst(List *list, int data) {
-    if (list->length == 0) return -1;
+void list_setFirst(List *list, void *data) {
+    if (list->length == 0) return;
     list->first->data = data;
-    return 0;
 }
 
-int list_setLast(List *list, int data) {
-    if (list->length == 0) return -1;
+void list_setLast(List *list, void *data) {
+    if (list->length == 0) return;
     list->last->data = data;
-    return 0;
 }
 
-void list_setAt(List *list, int index, int data) {
-    if (index < 0 || index >= list->length) return -1;
+void list_setAt(List *list, int index, void *data) {
+    if (index < 0 || index >= list->length) return;
     
     Node *temp = list->first;
     for (int i = 0; i < index; i++) temp = temp->next;
     temp->data = data;
+}
+
+void *list_find(List *list, void *data, int (*cmp)(const void*, const void*)) {
+    Node *temp = list->first;
+    while (temp) {
+        if (cmp(temp->data, data) == 0) {
+            return temp->data;
+        }
+        temp = temp->next;
+    }
+    return NULL;
+}
+
+int list_indexOf(List *list, void *data, int (*cmp)(const void*, const void*)) {
+    Node *temp = list->first;
+    int index = 0;
+    while (temp) {
+        if (cmp(temp->data, data) == 0) {
+            return index;
+        }
+        temp = temp->next;
+        index++;
+    }
+    return IDX_UNDEF;
+}
+
+void list_sort(List *list, int (*cmp)(const void*, const void*), boolean descending) {
+    if (list->length <= 1) return;
+
+    boolean swapped;
+    do {
+        swapped = false;
+        Node *current = list->first;
+        while (current && current->next) {
+            int result = cmp(current->data, current->next->data);
+            if ((descending && result < 0) || (!descending && result > 0)) {
+                void *tempData = current->data;
+                current->data = current->next->data;
+                current->next->data = tempData;
+                swapped = true;
+            }
+            current = current->next;
+        }
+    } while (swapped);
 }
