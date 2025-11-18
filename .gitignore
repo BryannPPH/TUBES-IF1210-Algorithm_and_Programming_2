@@ -58,3 +58,12 @@ dkms.conf
 build/
 bin/
 obj/
+
+# IDE files
+.vscode/
+*.code-workspace
+.idea/
+
+# Other files
+.DS_Store
+*.log
