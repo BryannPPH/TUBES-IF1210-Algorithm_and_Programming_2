@@ -50,9 +50,3 @@ User *user_getById(User **userList, int id) {
     }
     return userList[id];
 }
-
-void initUserList(User *userList[]) {
-    for (int i = 0; i < MAX_USER_ID; i++) {
-        userList[i] = NULL;
-    }
-}

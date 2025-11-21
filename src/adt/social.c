@@ -1,5 +1,7 @@
 #include "social.h"
 
+Social listSocial = { 0 };
+
 // True jika x mengikuti y (x following y) [X -> Y]
 boolean social_following(Social *social, int x, int y) {
     return social->matrix[x][y];

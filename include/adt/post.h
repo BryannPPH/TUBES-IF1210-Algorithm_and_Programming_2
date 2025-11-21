@@ -6,6 +6,7 @@
 #include "subgroddit.h"
 #include "voting.h"
 
+
 #define TITLE_MAX_LENGTH 256
 #define CONTENT_MAX_LENGTH 1024
 #define POST_MAX_ID 1000

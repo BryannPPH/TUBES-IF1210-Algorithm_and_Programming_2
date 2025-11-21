@@ -33,6 +33,4 @@ User *user_getByUsername(User **userList, char *username);
 
 User *user_getById(User **userList, int id);
 
-void initUserList(User *userList[]);
-
 #endif
