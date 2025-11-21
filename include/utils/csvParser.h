@@ -5,6 +5,6 @@
 #include "user.h"
 #include "mesinKata.h"
 
-void parseUserCSV(const char *filename, UserList *list);
+void parseUserCSV(const char *filename, User *list);
 
 #endif

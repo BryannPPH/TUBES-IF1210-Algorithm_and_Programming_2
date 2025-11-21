@@ -11,12 +11,16 @@ IF2110-Tubes-01/
 ├── .gitignore
 ├── bin/                          # Compiled executables
 ├── build/                        # Object files (.o)
-├── src/                          # Source files
+├── include/                      # Include files
 │   ├── main.c
-│   ├── main.h
 │   ├── adt/                      # Abstract Data Types
 │   ├── core/                     # Core application logic
 │   └── utils/                    # Utility functions
-├── config/                         # Configuration files
+├── src/                          # Source files
+│   ├── main.c
+│   ├── adt/                      # Abstract Data Types
+│   ├── core/                     # Core application logic
+│   └── utils/                    # Utility functions
+├── data/                         # Configuration files
 └── docs/                         # Documentation
 ```
