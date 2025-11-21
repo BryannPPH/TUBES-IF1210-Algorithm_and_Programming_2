@@ -32,6 +32,13 @@ List *list_create() {
     return l;
 }
 
+void initList(List *list) {
+    if (!list) return;
+    list->first = NULL;
+    list->last = NULL;
+    list->length = 0;
+}
+
 void list_delete(List *list) {
     if (list) {
         Node *node = list->first;
@@ -46,9 +53,11 @@ void list_delete(List *list) {
 }
 
 void list_insertFirst(List *list, void *data) {
-    Node *pNode = node_create(data);
-    if (!pNode) return;
 
+    Node *pNode = node_create(data);
+    if (!pNode){
+        return;
+    }
     if (list->length == 0) {
         list->first = pNode;
         list->last = pNode;
@@ -113,11 +122,10 @@ void *list_removeFirst(List *list) {
         return data;
     } else {
         void *data = list->first->data;
-        node_delete(list->first->prev);
-
+        Node *toDelete = list->first;
         list->first = list->first->next;
         list->first->prev = NULL;
-
+        node_delete(toDelete);
         list->length--;
         return data;
     }
@@ -125,23 +133,21 @@ void *list_removeFirst(List *list) {
 
 void *list_removeLast(List *list) {
     if (list->length == 0) return NULL;
+    void *data = list->last->data;
     if (list->length == 1) {
-        void *data = list->last->data;
         node_delete(list->last);
-        
+
         list->first = NULL;
         list->last = NULL;
         list->length = 0;
-        return data;
     } else {
-        void *data = list->last->data;
-        node_delete(list->last->next);
-
+        Node *toDelete = list->last;
         list->last = list->last->prev;
         list->last->next = NULL;
+        node_delete(toDelete);
         list->length--;
-        return data;
     }
+    return data;
 }
 
 void *list_removeAt(List *list, int index) {

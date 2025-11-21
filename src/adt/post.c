@@ -3,6 +3,7 @@
 #include "comment.h"
 #include "user.h"
 #include "string_utils.h"
+#include "../utils/app.h"
 
 Post *postList[POST_MAX_ID] = { NULL };
 
@@ -115,24 +116,30 @@ void post_addVote(Post *post, int user_id, VoteType type) {
         }
         existingVote->type = type;
         vote_delete(newVote);
-        if (type == UPVOTE) {
-            post->upvotes++;
-            post->downvotes--;
-            hit->karma++;
-        } else if (type == DOWNVOTE) {
-            post->downvotes++;
-            post->upvotes--;
-            hit->karma--;
+        if(!isParsingData){
+            if (type == UPVOTE) {
+                post->upvotes++;
+                post->downvotes--;
+                hit->karma++;
+            } else if (type == DOWNVOTE) {
+                post->downvotes++;
+                post->upvotes--;
+                hit->karma--;
+            }
         }
+        
     } else {
         list_insertLast(post->votes, newVote);
-        if (type == UPVOTE) {
-            post->upvotes++;
-            hit->karma++;
-        } else if (type == DOWNVOTE) {
-            post->downvotes++;
-            hit->karma--;
+        if(!isParsingData){
+           if (type == UPVOTE) {
+                post->upvotes++;
+                hit->karma++;
+            } else if (type == DOWNVOTE) {
+                post->downvotes++;
+                hit->karma--;
+            } 
         }
+        
     }    
 }
 
@@ -143,13 +150,16 @@ void post_removeVote(Post *post, int user_id) {
     Vote *existingVote = list_find(post->votes, &tempVote, vote_cmpById);
     if (existingVote != NULL) {
         User *hit = user_getById(userList, post->author_id);
-        if (existingVote->type == UPVOTE) {
-            post->upvotes--;
-            hit->karma--;
-        } else if (existingVote->type == DOWNVOTE) {
-            post->downvotes--;
-            hit->karma++;
+        if(!isParsingData){
+            if (existingVote->type == UPVOTE) {
+                post->upvotes--;
+                hit->karma--;
+            } else if (existingVote->type == DOWNVOTE) {
+                post->downvotes--;
+                hit->karma++;
+            }
         }
+        
         int index = list_indexOf(post->votes, existingVote, vote_cmpById);
         list_removeAt(post->votes, index);
         vote_delete(existingVote);

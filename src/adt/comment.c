@@ -2,6 +2,8 @@
 
 #include "user.h"
 #include "string_utils.h"
+#include "stdio.h"
+#include "../utils/app.h"
 
 Comment *comment_create(int id, int post_id, int author_id, int parent_comment_id, TimeStamp created_at) {
     Comment *c = (Comment *)malloc(sizeof(Comment));
@@ -13,7 +15,7 @@ Comment *comment_create(int id, int post_id, int author_id, int parent_comment_i
     c->downvotes = 0;
     c->created_at = created_at;
     c->replies = list_create();
-
+    c->votes = list_create();
     return c;
 }
 
@@ -31,7 +33,6 @@ void comment_delete(Comment *comment) {
 
 Comment *comment_getFromPost(Post *post, int id) {
     // Pakai DFS
-
     List *stack = list_create();
     Node *current = post->comments->first;
     while (current != NULL) {
@@ -41,11 +42,16 @@ Comment *comment_getFromPost(Post *post, int id) {
 
     while (stack->length > 0) {
         Comment *comment = (Comment *)list_removeLast(stack);
+        if (comment == NULL) {
+            continue;
+        }
         if (comment->id == id) {
             list_delete(stack);
             return comment;
         }
-        // Masukkan replies ke stack
+        if (comment->replies == NULL) {
+            continue;
+        }
         Node *replyCurrent = comment->replies->first;
         while (replyCurrent != NULL) {
             list_insertLast(stack, replyCurrent->data);
@@ -67,18 +73,25 @@ void comment_addToParent(Comment *comment, void *parent) {
     comment->parent = parent;
     if (parent != NULL) {
         if (comment->parent_comment_id != -1) {
-            // Parent adalah Comment
             Comment *parentComment = (Comment *)parent;
+            if (parentComment->replies == NULL) {
+                parentComment->replies = list_create();
+            }
             list_insertFirst(parentComment->replies, comment);
         } else {
-            // Parent adalah Post
             Post *parentPost = (Post *)parent;
+            if (parentPost->comments == NULL) {
+                parentPost->comments = list_create();
+            }
             list_insertFirst(parentPost->comments, comment);
         }
     }
 }
 
 void comment_addVote(Comment *comment, int user_id, VoteType type) {
+    if (comment->votes == NULL) {
+        comment->votes = list_create();
+    }
     User *hit = user_getById(userList, comment->author_id);
 
     Vote *newVote = vote_create(user_id, comment->id, COMMENT, type);
@@ -91,24 +104,30 @@ void comment_addVote(Comment *comment, int user_id, VoteType type) {
         }
         existingVote->type = type;
         vote_delete(newVote);
-        if (type == UPVOTE) {
-            comment->upvotes++;
-            comment->downvotes--;
-            hit->karma++;
-        } else if (type == DOWNVOTE) {
-            comment->downvotes++;
-            comment->upvotes--;
-            hit->karma--;
+        if(!isParsingData){
+            if (type == UPVOTE) {
+                comment->upvotes++;
+                comment->downvotes--;
+                hit->karma++;
+            } else if (type == DOWNVOTE) {
+                comment->downvotes++;
+                comment->upvotes--;
+                hit->karma--;
+            }
         }
+        
     } else {
         list_insertLast(comment->votes, newVote);
-        if (type == UPVOTE) {
+        if(!isParsingData){
+            if (type == UPVOTE) {
             comment->upvotes++;
             hit->karma++;
-        } else if (type == DOWNVOTE) {
-            comment->downvotes++;
-            hit->karma--;
+            } else if (type == DOWNVOTE) {
+                comment->downvotes++;
+                hit->karma--;
+            } 
         }
+        
     }
 }
 
@@ -119,13 +138,16 @@ void comment_removeVote(Comment *comment, int user_id) {
     Vote *existingVote = list_find(comment->votes, &tempVote, vote_cmpById);
     if (existingVote != NULL) {
         User *hit = user_getById(userList, comment->author_id);
-        if (existingVote->type == UPVOTE) {
-            comment->upvotes--;
-            hit->karma--;
-        } else if (existingVote->type == DOWNVOTE) {
-            comment->downvotes--;
-            hit->karma++;
+        if(!isParsingData){
+            if (existingVote->type == UPVOTE) {
+                comment->upvotes--;
+                hit->karma--;
+            } else if (existingVote->type == DOWNVOTE) {
+                comment->downvotes--;
+                hit->karma++;
+            }
         }
+        
         int index = list_indexOf(comment->votes, existingVote, vote_cmpById);
         list_removeAt(comment->votes, index);
         vote_delete(existingVote);

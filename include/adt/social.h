@@ -10,6 +10,8 @@ typedef struct Social {
     boolean matrix[MAX_ID][MAX_ID];
 } Social;
 
+extern Social listSocial;
+
 // True jika x mengikuti y (x following y) [X -> Y]
 boolean social_following(Social *social, int x, int y);
 

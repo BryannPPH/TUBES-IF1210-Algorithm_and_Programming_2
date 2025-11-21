@@ -1,33 +1,24 @@
 #include <stdio.h>
 
-// #include "../include/utils/app.h"
+#include "../include/utils/app.h"
 
 int main() {
-    // char command[MAX_COMMAND];
-    // UserList users;
+    char command[MAX_COMMAND];
+    
+    initializeData("file1");
+    printData();
 
-    // parseUserCSV("src/data/user.csv", &users);
+    while(run) {
+        printf(">> ");
 
-    // for (int i = 0; i < users.length; i++) {
-    //     printf("ID: %s\n", users.buffer[i].id);
-    //     printf("Username: %s\n", users.buffer[i].username);
-    //     printf("Password: %s\n", users.buffer[i].password);
-    //     printf("Karma: %d\n", users.buffer[i].karma);
-    //     printf("Created At: %s\n\n", users.buffer[i].created_at);
-    //     printf("\n");
-    // }
+        getCommand(command);
 
-    // while(run) {
-    //     printf(">> ");
+        if (command[0] == '\0') continue;
 
-    //     getCommand(command);
+        processCommand(command);
 
-    //     if (command[0] == '\0') continue;
-
-    //     processCommand(command);
-
-    //     printf("command: %s\n", command);
-    // }
+        printf("command: %s\n", command);
+    }
 
     return 0;
 }
