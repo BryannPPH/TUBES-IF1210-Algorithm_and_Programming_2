@@ -1,11 +1,16 @@
 #include <stdio.h>
 
-#include "../include/utils/app.h"
+#include "app.h"
 
-int main() {
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        initializeData("data");
+    } else {
+        initializeData(argv[1]);
+    }
+
     char command[MAX_COMMAND];
     
-    initializeData("file1");
     printData();
 
     while(run) {

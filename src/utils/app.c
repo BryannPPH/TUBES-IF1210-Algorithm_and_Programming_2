@@ -1,22 +1,15 @@
 #include <stdio.h>
 
+#include "string_utils.h"
 #include "app.h"
 #include "cliParser.h"
 
 boolean run = true;
+
 boolean isParsingData = true;
 
-int compareString(char *a, char *b) {
-    int i = 0;
-    while (a[i] != '\0' && b[i] != '\0') {
-        if (a[i] != b[i]) return 0;
-        i++;
-    }
-    return (a[i] == b[i]);
-}
-
 void processCommand(char *command) {
-    if (compareString(command, "q")) {
+    if (str_compare(command, "q") == 0) {
         run = false;
     }
 }
@@ -156,29 +149,28 @@ void printData(){
 void initializeData(const char *folderName) {
 
     char pathUser[256];
-    snprintf(pathUser, sizeof(pathUser), "data/%s/user.csv", folderName);
+    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
     parseUserCSV(pathUser, userList);
 
     char pathSubgroddit[256];
-    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "data/%s/subgroddit.csv", folderName);
+    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
     parseSubgrodditCSV(pathSubgroddit, subgrodditList);
 
     char pathPost[256];
-    snprintf(pathPost, sizeof(pathPost), "data/%s/post.csv", folderName);
+    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
     parsePostCSV(pathPost, postList);
 
     char pathComment[256];
-    snprintf(pathComment, sizeof(pathComment), "data/%s/comment.csv", folderName);
+    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
     parseCommentCSV(pathComment, postList);
 
     char pathVoting[256];
-    snprintf(pathVoting, sizeof(pathVoting), "data/%s/voting.csv", folderName);
+    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
     parseVotingCSV(pathVoting, postList);
 
     char pathSocial[256];
-    snprintf(pathSocial, sizeof(pathSocial), "data/%s/social.csv", folderName);
+    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
     parseSocialCSV(pathSocial, &listSocial);
-
 
     isParsingData = false;
 }

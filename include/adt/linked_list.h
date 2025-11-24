@@ -43,8 +43,6 @@ void node_delete(Node* node);
 
 List *list_create();
 
-void initList(List *list);
-
 void list_delete(List *list);
 
 // Insertion

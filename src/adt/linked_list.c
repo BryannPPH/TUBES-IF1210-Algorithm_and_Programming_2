@@ -32,13 +32,6 @@ List *list_create() {
     return l;
 }
 
-void initList(List *list) {
-    if (!list) return;
-    list->first = NULL;
-    list->last = NULL;
-    list->length = 0;
-}
-
 void list_delete(List *list) {
     if (list) {
         Node *node = list->first;

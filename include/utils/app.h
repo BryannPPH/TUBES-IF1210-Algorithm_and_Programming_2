@@ -8,8 +8,6 @@
 extern boolean run;
 extern boolean isParsingData;
 
-int compareString(char *a, char *b);
-
 void processCommand(char *command);
 
 void initializeData(const char *foldername);
