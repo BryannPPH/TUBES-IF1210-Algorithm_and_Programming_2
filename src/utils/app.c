@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "string_utils.h"
+#include "../core/feature_post.h"
 #include "app.h"
 #include "cliParser.h"
 
@@ -9,8 +10,38 @@ boolean run = true;
 boolean isParsingData = true;
 
 void processCommand(char *command) {
+    char cmdCopy[MAX_COMMAND];
+    str_copy(cmdCopy, command, MAX_COMMAND);
+
+    char *tokens[4];
+    int tokenCount = 0;
+
+    char *token = strtok(cmdCopy, " ");
+    while (token != NULL && tokenCount < 4) {
+        tokens[tokenCount++] = token;
+        token = strtok(NULL, " ");
+    }
+
+    if (tokenCount == 0) return;
     if (str_compare(command, "q") == 0) {
         run = false;
+    }
+    else if(str_compare(command, "POST")== 0){
+        command_post();
+    }
+    else if(str_compare(tokens[0], "VIEW_POST") == 0){
+        if (tokenCount < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            command_view_post(tokens[1]); // tokens[1] = "P001"
+        }
+    }
+    else if(str_compare(tokens[0], "DELETE_POST") == 0){
+                if (tokenCount < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            command_delete_post(tokens[1]); // tokens[1] = "P001"
+        }
     }
 }
 
