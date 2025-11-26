@@ -8,6 +8,7 @@
 
 extern char currentChar;
 extern boolean EOP;
+extern FILE *pita;
 
 void startCharacter(const char *filename);
 

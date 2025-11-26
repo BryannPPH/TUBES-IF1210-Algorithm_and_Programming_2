@@ -2,11 +2,17 @@
 
 #include "user.h"
 #include "string_utils.h"
-#include "stdio.h"
+#include <stdio.h>
 #include "../utils/app.h"
+
+
 
 Comment *comment_create(int id, int post_id, int author_id, int parent_comment_id, TimeStamp created_at) {
     Comment *c = (Comment *)malloc(sizeof(Comment));
+    if (c == NULL) {
+        fprintf(stderr, "Memory allocation failed for Comment\n");
+        return NULL;
+    }
     c->id = id;
     c->post_id = post_id;
     c->author_id = author_id;
