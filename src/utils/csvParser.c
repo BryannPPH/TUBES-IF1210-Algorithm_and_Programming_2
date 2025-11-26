@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "csvParser.h"
+#include "mesinKarakter.h"
 
 void parseUserCSV(const char *filename, User *userList[]) {
     startCharacter(filename);
@@ -43,9 +44,12 @@ void parseUserCSV(const char *filename, User *userList[]) {
         if (id >= 0 && id < MAX_USER_ID) {
             user_create(userList, id, username, password, ts, karma);
         }
-
+        printf("AMAN %s\n", username);
         startWord();
     }
+    printf("CLOSE FILE\n");
+    // fclose(pita);
+    printf("FILE CLOSED\n");
 }
 
 void parsePostCSV(const char *filename, Post *postList[]) {
@@ -112,6 +116,7 @@ void parsePostCSV(const char *filename, Post *postList[]) {
                 list_insertLast(sg->posts, p);
             }
                 }
+        printf("AMAN %s\n", post_id_buf);
         startWord();
     }
 }
@@ -164,18 +169,24 @@ void parseCommentCSV(const char *filename, Post *postList[]) {
         Post *parentPost = post_getById(postList, post_id);
         if (parentPost != NULL) {
             Comment *c = comment_create(comment_id, post_id, author_id, parent_comment_id, parentPost->created_at);
+            printf("Created comment ID %d for post ID %d\n", comment_id, post_id);
             comment_addContent(c, content, upvotes, downvotes);
+            printf("Added content to comment ID %d\n", comment_id);
 
             if (parent_comment_id == -1) {
+                printf("Parent comment location: %p (post)\n", (void*)parentPost);
                 comment_addToParent(c, parentPost);
             } else {
+                printf("Parent comment location: %p (comment)\n", (void*)parentPost);
                 Comment *parentComment = comment_getFromPost(parentPost, parent_comment_id);
+                printf("Found parent comment ID %d for comment ID %d\n", parent_comment_id, comment_id);
                 if (parentComment != NULL) {
                     comment_addToParent(c, parentComment);
+                    printf("Added comment ID %d to parent comment ID %d\n", comment_id, parent_comment_id);
                 } 
             }
         }
-
+        printf("AMAN %s\n", post_id_buf);
         startWord();
     }
 }
@@ -248,7 +259,7 @@ void parseVotingCSV(const char *filename, Post *postList[]) {
                 printf("WARNING: Comment ID %d not found for vote\n", target_id);
             }
         }
-
+        printf("AMAN %s\n", vote_type_buf);
         startWord();
     }
 }
@@ -278,13 +289,15 @@ void parseSocialCSV(const char *filename, Social *social) {
 
         // Tambahkan hubungan sosial
         social_follow(social, user_id, following_id);
-
+        printf("AMAN %s\n", following_id_buf);
         startWord();
     }
 }
 
 void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]) {
+    printf("MULAI PARSE SUBGRODDIT\n");
     startCharacter(filename);
+    printf("SET CSV MODE\n");
     setCSVMode(true);
 
     // Skip header
@@ -307,6 +320,7 @@ void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]) {
             subgroddit_create(subgrodditList, sub_id, name);
         }
 
+        printf("AMAN %s\n", name);
         startWord();
     }
 }

@@ -3,12 +3,17 @@
 #include "comment.h"
 #include "user.h"
 #include "string_utils.h"
-#include "../utils/app.h"
-
+#include "app.h"
+#include <stdio.h>
+#include <stdlib.h>
 Post *postList[POST_MAX_ID] = { NULL };
 
 Post *post_create(Post **postList, int id, int subgroddit_id, int author_id, TimeStamp created_at) {
     Post *p = (Post *)malloc(sizeof(Post));
+    if (p == NULL) {
+        fprintf(stderr, "Memory allocation failed for Post\n");
+        return NULL;
+    }
     p->id = id;
     p->subgroddit_id = subgroddit_id;
     p->author_id = author_id;
