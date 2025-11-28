@@ -40,10 +40,10 @@ void command_post() {
         return;
     }
 
-    char buf[MAX_COMMAND];
+    char buf[MAX_NAME_LENGTH];
 
     printf("Masukkan nama Subgroddit:\n>> ");
-    getCommand(buf);
+    getInput(buf, sizeof(buf));
 
     if (buf[0] == '\0') {
         printf("Input Subgroddit kosong.\n");
@@ -56,18 +56,18 @@ void command_post() {
         return;
     }
 
-    char title[256];
+    char title[TITLE_MAX_LENGTH];
     printf("Masukkan judul post:\n>> ");
-    getCommand(title);
+    getInput(title, sizeof(title));
 
     if (title[0] == '\0') {
         printf("Judul tidak boleh kosong.\n");
         return;
     }
 
-    char content[1024];
+    char content[CONTENT_MAX_LENGTH];
     printf("Masukkan konten post:\n>> ");
-    getCommand(content);
+    getInput(content, sizeof(content));
 
     if (content[0] == '\0') {
         printf("Konten tidak boleh kosong.\n");
@@ -167,8 +167,8 @@ void command_delete_post(const char *idToken) {
     }
 
     printf("Yakin hapus [%s] \"%s\"? (Y/N)\n>> ", idToken, p->title);
-    char ans[MAX_COMMAND];
-    getCommand(ans);
+    char ans[8];
+    getInput(ans, sizeof(ans));
 
     if (ans[0] == 'Y' || ans[0] == 'y') {
         post_delete(postList, pid);

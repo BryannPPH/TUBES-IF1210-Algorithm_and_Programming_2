@@ -4,25 +4,28 @@
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        initializeData("data");
+        initializeData("data/file1");
     } else {
         initializeData(argv[1]);
     }
 
     char command[MAX_COMMAND];
-    
     printData();
+    printTitle();
 
     while(run) {
-        printf(">> ");
+        int commandLength = 0;
+        printf(YELLOW">> ");
 
-        getCommand(command);
+        getCommand(command, &commandLength);
+
+        printf(RESET);
 
         if (command[0] == '\0') continue;
 
-        processCommand(command);
+        processCommand(command, commandLength);
 
-        printf("command: %s\n", command);
+        printf(BLUE"\n=========================================================================================================\n"RESET);
     }
 
     return 0;

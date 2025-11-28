@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "csvParser.h"
+#include "mesinKarakter.h"
 
 void parseUserCSV(const char *filename, User *userList[]) {
     startCharacter(filename);
@@ -43,7 +44,6 @@ void parseUserCSV(const char *filename, User *userList[]) {
         if (id >= 0 && id < MAX_USER_ID) {
             user_create(userList, id, username, password, ts, karma);
         }
-
         startWord();
     }
 }
@@ -175,7 +175,6 @@ void parseCommentCSV(const char *filename, Post *postList[]) {
                 } 
             }
         }
-
         startWord();
     }
 }
@@ -248,7 +247,6 @@ void parseVotingCSV(const char *filename, Post *postList[]) {
                 printf("WARNING: Comment ID %d not found for vote\n", target_id);
             }
         }
-
         startWord();
     }
 }
@@ -278,7 +276,6 @@ void parseSocialCSV(const char *filename, Social *social) {
 
         // Tambahkan hubungan sosial
         social_follow(social, user_id, following_id);
-
         startWord();
     }
 }
