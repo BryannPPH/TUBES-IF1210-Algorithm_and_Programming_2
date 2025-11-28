@@ -5,7 +5,7 @@
 
 
 Node* node_create(void *data) { 
-    Node *pNode = malloc(sizeof(Node));
+    Node *pNode = (Node *) malloc(sizeof(Node));
     if(!pNode) {
         fprintf(stderr, "Failed to initialize Node Linked List.\n");
         return NULL;
