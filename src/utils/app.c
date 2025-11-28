@@ -4,6 +4,8 @@
 #include "../core/feature_post.h"
 #include "app.h"
 #include "cliParser.h"
+#include "auth.h"
+#include "save.h"
 
 boolean run = true;
 
@@ -25,8 +27,18 @@ void processCommand(char *command) {
     if (tokenCount == 0) return;
     if (str_compare(command, "q") == 0) {
         run = false;
-    }
-    else if(str_compare(command, "POST")== 0){
+    } else if (str_compare(command, "LOGIN") == 0) {
+        auth_handleLogin(userList);
+    } else if(str_compare(command, "LOGOUT") == 0) {
+        auth_handleLogout();
+    } else if (str_compare(command, "REGISTER") == 0) {
+        auth_handleRegister(userList);
+    } else if (str_compare(command, "PROFILE") == 0) {
+        char username[USERNAME_MAX_LENGTH];
+        printf("Masukkan username: ");
+        getInput(username, sizeof(username));
+        auth_handleProfile(userList, username);
+    } else if (str_compare(command, "POST")== 0){
         command_post();
     }
     else if(str_compare(tokens[0], "VIEW_POST") == 0){
@@ -42,6 +54,8 @@ void processCommand(char *command) {
         } else {
             command_delete_post(tokens[1]); // tokens[1] = "P001"
         }
+    } else {
+        printf("Perintah %s tidak dikenali.\n", command);
     }
 }
 
