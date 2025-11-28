@@ -4,7 +4,7 @@
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        initializeData("data");
+        initializeData("data/file1");
     } else {
         initializeData(argv[1]);
     }
