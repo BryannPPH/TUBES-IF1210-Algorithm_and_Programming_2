@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "string_utils.h"
+#include "../core/feature_post.h"
 #include "app.h"
 #include "cliParser.h"
 #include "auth.h"
@@ -66,6 +67,30 @@ void processCommand(char *command, int commandLength) {
         getWord(command, 1, username);
 
         auth_handleProfile(userList, username);
+    } 
+    
+    else if(str_compare(mainCommand, "POST")== 0){
+        command_post();
+    } 
+    
+    else if(str_compare(mainCommand, "VIEW_POST") == 0){
+        if (commandLength < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            char tempPostId[10];
+            getWord(command, 1, tempPostId);
+            command_view_post(tempPostId);
+        }
+    } 
+    
+    else if(str_compare(mainCommand, "DELETE_POST") == 0){
+                if (commandLength < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            char tempPostId[10];
+            getWord(command, 1, tempPostId);
+            command_delete_post(tempPostId);
+        }
     } 
     
     else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
