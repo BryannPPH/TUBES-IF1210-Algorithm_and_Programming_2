@@ -11,7 +11,7 @@ void setCSVMode(boolean mode) {
 }
 
 void ignoreBlanks() {
-    while (currentChar == BLANK) {
+    while (currentChar == '\n' || currentChar == BLANK || currentChar == '\t') {
         advanceCharacter();
     }
 }

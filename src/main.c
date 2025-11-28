@@ -17,7 +17,6 @@ int main(int argc, char *argv[]) {
         printf(">> ");
 
         getCommand(command);
-
         if (command[0] == '\0') continue;
 
         processCommand(command);
