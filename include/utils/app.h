@@ -9,7 +9,7 @@
 extern boolean run;
 extern boolean isParsingData;
 
-void processCommand(char *command);
+void processCommand(char *command, int commandLength);
 
 void initializeData(const char *foldername);
 

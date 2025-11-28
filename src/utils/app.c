@@ -10,26 +10,71 @@ boolean run = true;
 
 boolean isParsingData = true;
 
-void processCommand(char *command) {
-    if (str_compare(command, "q") == 0) {
+void processCommand(char *command, int commandLength) {
+    char mainCommand[MAX_COMMAND];
+    getWord(command, 0, mainCommand);
+  
+    if (str_compare(mainCommand, "q") == 0) {
         run = false;
-    } else if (str_compare(command, "LOGIN") == 0) {
+    } 
+    
+    else if ((str_compare(mainCommand, "LOGIN") == 0) && commandLength == 1) {
         auth_handleLogin(userList);
-    } else if (str_compare(command, "LOGOUT") == 0) {
+    } 
+    
+    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1) {
         auth_handleLogout();
-    } else if (str_compare(command, "REGISTER") == 0) {
+    } 
+    
+    else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1) {
         auth_handleRegister(userList);
-    } else if (str_compare(command, "PROFILE") == 0) {
+    } 
+    
+    else if ((str_compare(mainCommand, "PROFILE") == 0) && commandLength == 2){
         char username[USERNAME_MAX_LENGTH];
-        printf("Masukkan username: ");
-        getInput(username, sizeof(username));
+        getWord(command, 1, username);
         auth_handleProfile(userList, username);
-    } else if (str_compare(command, "SAVE") == 0) {
+    } 
+    
+    else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
         saveDataHandler();
-    } else {
+    } 
+    
+    else {
         printf("Perintah %s tidak dikenali.\n", command);
     }
 }
+
+
+void initializeData(const char *folderName) {
+    
+    char pathUser[256];
+    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
+    parseUserCSV(pathUser, userList);
+    
+    char pathSubgroddit[256];
+    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
+    parseSubgrodditCSV(pathSubgroddit, subgrodditList);
+    
+    char pathPost[256];
+    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
+    parsePostCSV(pathPost, postList);
+    
+    char pathComment[256];
+    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
+    parseCommentCSV(pathComment, postList);
+    
+    char pathVoting[256];
+    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
+    parseVotingCSV(pathVoting, postList);
+    
+    char pathSocial[256];
+    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
+    parseSocialCSV(pathSocial, &listSocial);
+    
+    isParsingData = false;
+}
+
 
 void printCommentRecursive(Comment *c, int indent) {
     for (int i = 0; i < indent; i++) printf("  ");
@@ -162,33 +207,3 @@ void printData(){
         printf("\n");
     }
 }
-
-void initializeData(const char *folderName) {
-
-    char pathUser[256];
-    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
-    parseUserCSV(pathUser, userList);
-
-    char pathSubgroddit[256];
-    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
-    parseSubgrodditCSV(pathSubgroddit, subgrodditList);
-
-    char pathPost[256];
-    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
-    parsePostCSV(pathPost, postList);
-
-    char pathComment[256];
-    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
-    parseCommentCSV(pathComment, postList);
-
-    char pathVoting[256];
-    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
-    parseVotingCSV(pathVoting, postList);
-
-    char pathSocial[256];
-    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
-    parseSocialCSV(pathSocial, &listSocial);
-
-    isParsingData = false;
-}
-
