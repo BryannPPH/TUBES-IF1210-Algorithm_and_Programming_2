@@ -11,17 +11,21 @@ int main(int argc, char *argv[]) {
 
     char command[MAX_COMMAND];
     printData();
+    printTitle();
 
     while(run) {
         int commandLength = 0;
-        printf(">> ");
+        printf(YELLOW">> ");
 
         getCommand(command, &commandLength);
+
+        printf(RESET);
+
         if (command[0] == '\0') continue;
 
         processCommand(command, commandLength);
 
-        printf("command: %s\n", command);
+        printf(BLUE"\n=========================================================================================================\n"RESET);
     }
 
     return 0;

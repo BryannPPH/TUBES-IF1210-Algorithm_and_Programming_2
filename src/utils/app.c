@@ -18,21 +18,53 @@ void processCommand(char *command, int commandLength) {
         run = false;
     } 
     
-    else if ((str_compare(mainCommand, "LOGIN") == 0) && commandLength == 1) {
+    else if ((str_compare(mainCommand, "LOGIN") == 0)) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sLOGIN%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleLogin(userList);
     } 
     
     else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleLogout();
     } 
     
     else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sREGISTER%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleRegister(userList);
     } 
     
-    else if ((str_compare(mainCommand, "PROFILE") == 0) && commandLength == 2){
+    else if ((str_compare(mainCommand, "PROFILE") == 0)){
+        if(commandLength != 2) {
+            if(commandLength == 1){
+                printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+                printf("Apakah maksudmu '%sPROFILE <username>%s'?\n", YELLOW, RESET);
+            }else{
+                printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sPROFILE %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
         char username[USERNAME_MAX_LENGTH];
         getWord(command, 1, username);
+
         auth_handleProfile(userList, username);
     } 
     
@@ -41,7 +73,7 @@ void processCommand(char *command, int commandLength) {
     } 
     
     else {
-        printf("Perintah %s tidak dikenali.\n", command);
+        printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
     }
 }
 
