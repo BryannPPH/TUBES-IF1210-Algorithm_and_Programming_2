@@ -70,7 +70,7 @@ Comment *comment_getFromPost(Post *post, int id) {
 }
 
 void comment_addContent(Comment *comment, char *content, int upvotes, int downvotes) {
-    str_copy(comment->content, content, CONTENT_MAX_LENGTH);
+    str_copy(comment->content, content, COMMENT_MAX_LENGTH);
     comment->upvotes = upvotes;
     comment->downvotes = downvotes;
 }
