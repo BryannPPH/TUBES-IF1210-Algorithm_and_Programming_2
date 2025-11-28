@@ -7,11 +7,9 @@ FILE *pita = NULL;
 static int retval;
 
 void startCharacter(const char *filename) {
-    // if (pita != NULL && pita != stdin) {
-    //     printf("FCLOSE %s\n", filename);
-    //     if (closed != 0)
-    //         closed = fclose(pita);
-    // }
+    if (pita != NULL && pita != stdin) {
+        // fclose(pita);
+    }
 
     if (filename == NULL) {
         pita = stdin;
