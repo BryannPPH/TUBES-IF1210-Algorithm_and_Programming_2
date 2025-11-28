@@ -11,56 +11,68 @@ boolean run = true;
 
 boolean isParsingData = true;
 
-void processCommand(char *command) {
-    char cmdCopy[MAX_COMMAND];
-    str_copy(cmdCopy, command, MAX_COMMAND);
-
-    char *tokens[4];
-    int tokenCount = 0;
-
-    char *token = strtok(cmdCopy, " ");
-    while (token != NULL && tokenCount < 4) {
-        tokens[tokenCount++] = token;
-        token = strtok(NULL, " ");
-    }
-
-    if (tokenCount == 0) return;
-    if (str_compare(command, "q") == 0) {
+void processCommand(char *command, int commandLength) {
+    char mainCommand[MAX_COMMAND];
+    getWord(command, 0, mainCommand);
+  
+    if (str_compare(mainCommand, "q") == 0) {
         run = false;
     } 
     
-    else if ((str_compare(mainCommand, "LOGIN") == 0) && commandLength == 1) {
+    else if ((str_compare(mainCommand, "LOGIN") == 0)) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sLOGIN%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleLogin(userList);
     } else if(str_compare(command, "LOGOUT") == 0) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleLogout();
     } 
     
     else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+            printf("Apakah maksudmu '%sREGISTER%s'?\n", YELLOW, RESET);
+            return;
+        }
+
         auth_handleRegister(userList);
     } 
     
-    else if ((str_compare(mainCommand, "PROFILE") == 0) && commandLength == 2){
+    else if ((str_compare(mainCommand, "PROFILE") == 0)){
+        if(commandLength != 2) {
+            if(commandLength == 1){
+                printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+                printf("Apakah maksudmu '%sPROFILE <username>%s'?\n", YELLOW, RESET);
+            }else{
+                printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sPROFILE %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
         char username[USERNAME_MAX_LENGTH];
         getWord(command, 1, username);
+
         auth_handleProfile(userList, username);
-    } else if (str_compare(command, "POST")== 0){
-        command_post();
-    }
-    else if(str_compare(tokens[0], "VIEW_POST") == 0){
-        if (tokenCount < 2) {
-            printf("ID post tidak boleh kosong!\n");
-        } else {
-            command_view_post(tokens[1]); // tokens[1] = "P001"
-        }
-    }
-    else if(str_compare(tokens[0], "DELETE_POST") == 0){
-                if (tokenCount < 2) {
-            printf("ID post tidak boleh kosong!\n");
-        } else {
-            command_delete_post(tokens[1]); // tokens[1] = "P001"
-        }
-    } else {
-        printf("Perintah %s tidak dikenali.\n", command);
+    } 
+    
+    else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
+        saveDataHandler();
+    } 
+    
+    else {
+        printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
     }
 }
 

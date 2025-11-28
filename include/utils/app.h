@@ -5,6 +5,8 @@
 #include "cliParser.h"
 #include "csvParser.h"
 #include "save.h"
+#include "user_interface.h"
+#include "color.h"
 
 extern boolean run;
 extern boolean isParsingData;
