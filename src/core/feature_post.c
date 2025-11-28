@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "auth.h"
 #include "app.h"
 #include "time_stamp.h"
 #include "post.h"
@@ -11,12 +12,6 @@
 #include "user.h"
 #include "string_utils.h"
 
-// global list (sudah ada deklarasinya di header masing-masing)
-extern Post *postList[];
-extern Subgroddit *subgrodditList[];
-extern User *userList[];
-
-extern User *currentUser;
 
 // hanya fungsi tanpa header yang perlu di-extern
 extern void printCommentRecursive(Comment *c, int indent);
@@ -35,7 +30,7 @@ int parsePostId(const char *idStr) {
 }
 
 void command_post() {
-    if (currentUser == NULL) {
+    if (loggedInUser == NULL) {
         printf("Anda harus login untuk membuat post!\n");
         return;
     }
@@ -88,7 +83,7 @@ void command_post() {
 
     TimeStamp ts = timeStamp_now();
 
-    Post *p = post_create(postList, newId, sg->id, currentUser->id, ts);
+    Post *p = post_create(postList, newId, sg->id, loggedInUser->id, ts);
     if (p == NULL) {
         printf("Gagal membuat post.\n");
         return;
@@ -140,7 +135,7 @@ void command_view_post(const char *idToken) {
 }
 
 void command_delete_post(const char *idToken) {
-    if (currentUser == NULL) {
+    if (loggedInUser == NULL) {
         printf("Anda harus login.\n");
         return;
     }
@@ -161,7 +156,7 @@ void command_delete_post(const char *idToken) {
         return;
     }
 
-    if (p->author_id != currentUser->id) {
+    if (p->author_id != loggedInUser->id) {
         printf("Anda tidak berhak menghapus post ini.\n");
         return;
     }
