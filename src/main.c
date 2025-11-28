@@ -10,16 +10,16 @@ int main(int argc, char *argv[]) {
     }
 
     char command[MAX_COMMAND];
-    
     printData();
 
     while(run) {
+        int commandLength = 0;
         printf(">> ");
 
-        getCommand(command);
+        getCommand(command, &commandLength);
         if (command[0] == '\0') continue;
 
-        processCommand(command);
+        processCommand(command, commandLength);
 
         printf("command: %s\n", command);
     }

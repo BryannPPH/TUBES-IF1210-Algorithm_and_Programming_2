@@ -3,8 +3,10 @@
 
 #define MAX_COMMAND 1024
 
-void getCommand(char *command);
+void getCommand(char *command, int *commandLength);
 
-void getInput(char *cmd, int maxLen);
+void getInput(char *command, int maxLen);
+
+void getWord(char *command, int X, char *word);
 
 #endif
