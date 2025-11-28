@@ -158,7 +158,7 @@ void auth_handleProfile(User **userList, char *username) {
     timeStamp_toString(viewedUser->created_at, createdAtStr);
 
     List *userPosts = post_filterByUserId(postList, viewedUser->id);
-    list_sort(userPosts, post_compareNewer, false);
+    list_sort(userPosts, post_compareNewer, true);
 
     int followers = social_getFollowers(&listSocial, viewedUser->id)->length;
     int following = social_getFollowing(&listSocial, viewedUser->id)->length;

@@ -3,6 +3,8 @@
 #include "string_utils.h"
 #include "app.h"
 #include "cliParser.h"
+#include "auth.h"
+#include "save.h"
 
 boolean run = true;
 
@@ -11,9 +13,21 @@ boolean isParsingData = true;
 void processCommand(char *command) {
     if (str_compare(command, "q") == 0) {
         run = false;
-    }
-    else if (str_compare(command, "SAVE") == 0) {
+    } else if (str_compare(command, "LOGIN") == 0) {
+        auth_handleLogin(userList);
+    } else if (str_compare(command, "LOGOUT") == 0) {
+        auth_handleLogout();
+    } else if (str_compare(command, "REGISTER") == 0) {
+        auth_handleRegister(userList);
+    } else if (str_compare(command, "PROFILE") == 0) {
+        char username[USERNAME_MAX_LENGTH];
+        printf("Masukkan username: ");
+        getInput(username, sizeof(username));
+        auth_handleProfile(userList, username);
+    } else if (str_compare(command, "SAVE") == 0) {
         saveDataHandler();
+    } else {
+        printf("Perintah %s tidak dikenali.\n", command);
     }
 }
 
