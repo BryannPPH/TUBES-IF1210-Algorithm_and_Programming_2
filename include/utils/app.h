@@ -4,6 +4,7 @@
 #include "boolean.h"
 #include "cliParser.h"
 #include "csvParser.h"
+#include "save.h"
 
 extern boolean run;
 extern boolean isParsingData;

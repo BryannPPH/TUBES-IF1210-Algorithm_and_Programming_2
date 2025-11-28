@@ -12,6 +12,9 @@ void processCommand(char *command) {
     if (str_compare(command, "q") == 0) {
         run = false;
     }
+    else if (str_compare(command, "SAVE") == 0) {
+        saveDataHandler();
+    }
 }
 
 void printCommentRecursive(Comment *c, int indent) {

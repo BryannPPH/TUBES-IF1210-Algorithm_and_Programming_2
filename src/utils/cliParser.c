@@ -9,21 +9,23 @@ void getCommand(char *cmd) {
 
     startCharacter(NULL);   
 
-    while (currentChar == '\n' || currentChar == BLANK) {
-        advanceCharacter();
-    }
+    ignoreBlanks();
 
     startWord();
 
     while (!EndWord) {
-        for (int i = 0; i < currentWord.Length; i++) {
-            if (pos < MAX_COMMAND - 1) {
-                cmd[pos++] = currentWord.TabWord[i];
-            }
-        }
+        ignoreBlanks();
 
-        if (pos < MAX_COMMAND - 1) {
-            cmd[pos++] = ' ';
+        int flag = 0;
+        for (int i = 0; i < currentWord.Length; i++) {
+            char ch = currentWord.TabWord[i];
+            if (ch != BLANK && ch != '\t') {
+                cmd[pos++] = ch;
+                flag = 0;
+            } else if (!flag) {
+                cmd[pos++] = ' ';
+                flag = 1;
+            }
         }
 
         advanceWord();
@@ -32,5 +34,17 @@ void getCommand(char *cmd) {
     if (pos > 0 && cmd[pos-1] == ' ') pos--;
 
     cmd[pos] = '\0';
+    
 }
 
+void getInput(char *cmd, int maxLen) {
+    int pos = 0;
+    startCharacter(NULL);
+    ignoreBlanks();
+
+    while (currentChar != MARK && pos < maxLen - 1) {
+        cmd[pos++] = currentChar;
+        advanceCharacter();
+    }
+    cmd[pos] = '\0';
+}
