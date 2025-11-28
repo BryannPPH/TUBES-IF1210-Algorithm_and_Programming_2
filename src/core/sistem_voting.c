@@ -188,8 +188,6 @@ int countDownVotes(SistemVoting *sv, int target_id, VoteTarget target)
 
 void command_upVotePost(SistemVoting *sv, User *current_user, int post_id, Post **postList, User **userList)
 {
-    printf("[DEBUG 3] Eksekusi di command_upVotePost. Mencari Post ID %d...\n", post_id);
-    fflush(stdout);
 
     Post *post = post_getById(postList, post_id);
 
