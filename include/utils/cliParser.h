@@ -5,4 +5,6 @@
 
 void getCommand(char *command);
 
+void getInput(char *cmd, int maxLen);
+
 #endif
