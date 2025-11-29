@@ -80,8 +80,8 @@ int post_compareNewer(const void *a, const void *b) {
 int post_compareHotter(const void *a, const void *b) {
     Post *postA = (Post *)a;
     Post *postB = (Post *)b;
-    int scoreA = postA->upvotes - postA->downvotes;
-    int scoreB = postB->upvotes - postB->downvotes;
+    int scoreA = postA->upvotes;
+    int scoreB = postB->upvotes;
     return scoreB - scoreA; // A lebih hot dari B jika skornya lebih tinggi
 }
 
