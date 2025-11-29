@@ -6,11 +6,19 @@
 #include "cliParser.h"
 #include "auth.h"
 #include "save.h"
+#include "subgroddit_handler.h"
+#include "auth.h"
+#include "save.h"
 
 boolean run = true;
 
 boolean isParsingData = true;
 
+void processCommand(char *command, int commandLength) {
+    char mainCommand[MAX_COMMAND];
+    getWord(command, 0, mainCommand);
+  
+    if (str_compare(mainCommand, "q") == 0) {
 void processCommand(char *command, int commandLength) {
     char mainCommand[MAX_COMMAND];
     getWord(command, 0, mainCommand);
@@ -27,9 +35,7 @@ void processCommand(char *command, int commandLength) {
         }
 
         auth_handleLogin(userList);
-    } 
-    
-    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1) {
+    } else if(str_compare(command, "LOGOUT") == 0) {
         if(commandLength > 1) {
             printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
             printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
@@ -93,9 +99,23 @@ void processCommand(char *command, int commandLength) {
         }
     } 
     
+    else if (str_compare(mainCommand, "CREATE_SUBGRODDIT") == 0) {
+        if (commandLength == 2){
+            handleCreateSubgroddit(command);
+        }else{
+            printf(RED"Format VIEW_SUBGRODDIT tidak valid!\n");
+            printf(RED"Gunakan: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
+        }
+        
+    }
+
+    else if (str_compare(mainCommand, "VIEW_SUBGRODDIT") == 0) {
+        handleViewSubgroddit(command);
+    }
+    
     else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
         saveDataHandler();
-    } 
+    }  
     
     else {
         printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);

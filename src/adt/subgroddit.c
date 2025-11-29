@@ -1,14 +1,26 @@
 #include "subgroddit.h"
 
+#include <stdlib.h>
 #include "string_utils.h"
 
 Subgroddit *subgrodditList[MAX_SUB_ID] = { NULL };
 
 Subgroddit *subgroddit_create(Subgroddit **subgrodditList, int id, char *name) {
+    if (id < 0 || id >= MAX_SUB_ID || name == NULL) {
+        return NULL;
+    }
+
     Subgroddit *newSubgroddit = (Subgroddit *)malloc(sizeof(Subgroddit));
+    if (newSubgroddit == NULL) {
+        return NULL;
+    }
     newSubgroddit->id = id;
     str_copy(newSubgroddit->name, name, MAX_NAME_LENGTH);
     newSubgroddit->posts = list_create();
+    if (newSubgroddit->posts == NULL) {
+        free(newSubgroddit);
+        return NULL;
+    }
 
     subgrodditList[id] = newSubgroddit;
     return newSubgroddit;
