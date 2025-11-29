@@ -1,21 +1,10 @@
 #include "subgroddit_handler.h"
 
-/* ------------ Local helpers (not exposed) ------------ */
-
-static void trim_trailing(char *str) {
-    if (str == NULL) return;
-    size_t len = str_length(str);
-    while (len > 0 && (str[len - 1] == ';' || str[len - 1] == '\n' || str[len - 1] == '\r')) {
-        str[len - 1] = '\0';
-        len--;
-    }
-}
-
-static boolean isSubgrodditFull(Subgroddit **subgrodditList) {
+boolean isSubgrodditFull(Subgroddit **subgrodditList) {
     return subgrodditList[MAX_SUB_ID - 1] != NULL;
 }
 
-static int availableIdSubgroddit(Subgroddit **subgrodditList) {
+int availableIdSubgroddit(Subgroddit **subgrodditList) {
     int i = 1;
     while (i < MAX_SUB_ID && subgrodditList[i] != NULL) {
         i++;
@@ -23,7 +12,7 @@ static int availableIdSubgroddit(Subgroddit **subgrodditList) {
     return i;
 }
 
-static List *subgroddit_clonePosts(Subgroddit *subgroddit) {
+List *subgroddit_clonePosts(Subgroddit *subgroddit) {
     List *copy = list_create();
     if (copy == NULL || subgroddit == NULL || subgroddit->posts == NULL) {
         return copy;
@@ -38,7 +27,7 @@ static List *subgroddit_clonePosts(Subgroddit *subgroddit) {
     return copy;
 }
 
-static List *subgroddit_sortPostsByHot(Subgroddit *subgroddit, boolean ascending) {
+List *subgroddit_sortPostsByHot(Subgroddit *subgroddit, boolean ascending) {
     List *sorted = subgroddit_clonePosts(subgroddit);
     if (sorted == NULL) return NULL;
 
@@ -49,7 +38,7 @@ static List *subgroddit_sortPostsByHot(Subgroddit *subgroddit, boolean ascending
     return sorted;
 }
 
-static List *subgroddit_sortPostsByNew(Subgroddit *subgroddit, boolean ascending) {
+List *subgroddit_sortPostsByNew(Subgroddit *subgroddit, boolean ascending) {
     List *sorted = subgroddit_clonePosts(subgroddit);
     if (sorted == NULL) return NULL;
 
@@ -60,7 +49,7 @@ static List *subgroddit_sortPostsByNew(Subgroddit *subgroddit, boolean ascending
     return sorted;
 }
 
-static void subgroddit_printPosts(List *sortedPosts, char *mode) {
+void subgroddit_printPosts(List *sortedPosts, char *mode) {
     if (sortedPosts == NULL || sortedPosts->length == 0) {
         printf("Belum ada postingan di Subgroddit ini.\n");
         return;
@@ -91,7 +80,7 @@ static void subgroddit_printPosts(List *sortedPosts, char *mode) {
     }
 }
 
-static boolean validateViewArgs(char *name, char *mode, char *order) {
+boolean validateViewArgs(char *name, char *mode, char *order) {
     if (str_compare(mode, "HOT") != 0 && str_compare(mode, "NEW") != 0) {
         printf("Mode %s tidak dikenali!\nGunakan HOT atau NEW sebagai mode yang valid.\n", mode);
         return false;
@@ -111,7 +100,7 @@ static boolean validateViewArgs(char *name, char *mode, char *order) {
     return true;
 }
 
-static void subgroddit_view(Subgroddit **subgrodditList, char *name, char *mode, char *order) {
+void subgroddit_view(Subgroddit **subgrodditList, char *name, char *mode, char *order) {
     if (name == NULL || mode == NULL || order == NULL) return;
 
     Subgroddit *target = subgroddit_getByName(subgrodditList, name);
@@ -156,7 +145,7 @@ static void subgroddit_view(Subgroddit **subgrodditList, char *name, char *mode,
     list_delete(sortedPosts);
 }
 
-static void createSubgrodditByName(char *name) {
+void createSubgrodditByName(char *name) {
     if (isSubgrodditFull(subgrodditList)) {
         printf("Mohon maaf, database Subgroddit sudah penuh\n");
         return;
@@ -182,45 +171,26 @@ static void createSubgrodditByName(char *name) {
 
 void handleCreateSubgroddit(char *command) {
     if (command == NULL) return;
-
-    char buffer[MAX_COMMAND];
-    str_copy(buffer, command, MAX_COMMAND);
-
-    char *token = str_token(buffer, " ");
-    (void)token; // ignore actual command word
-
-    char *name = str_token(NULL, " ");
-    if (name == NULL) {
-        printf("Nama Subgroddit tidak boleh kosong!\n");
-        return;
-    }
-
-    trim_trailing(name);
+    char name[MAX_COMMAND] = {0};
+    getWord(command, 1, name);
     createSubgrodditByName(name);
 }
 
 void handleViewSubgroddit(char *command) {
     if (command == NULL) return;
 
-    char buffer[MAX_COMMAND];
-    str_copy(buffer, command, MAX_COMMAND);
+    char name[MAX_COMMAND] = {0};
+    char mode[MAX_COMMAND] = {0};
+    char order[MAX_COMMAND] = {0};
+    getWord(command, 1, name);
+    getWord(command, 2, mode);
+    getWord(command, 3, order);
 
-    char *token = str_token(buffer, " ");
-    (void)token; // command keyword
-
-    char *name = str_token(NULL, " ");
-    char *mode = str_token(NULL, " ");
-    char *order = str_token(NULL, " ");
-
-    if (name == NULL || mode == NULL || order == NULL) {
+    if (name[0] == '\0' || mode[0] == '\0' || order[0] == '\0') {
         printf("Format VIEW_SUBGRODDIT tidak valid!\n");
         printf("Gunakan: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
         return;
     }
-
-    trim_trailing(name);
-    trim_trailing(mode);
-    trim_trailing(order);
 
     if (!validateViewArgs(name, mode, order)) return;
 

@@ -6,6 +6,7 @@
 #include "cliParser.h"
 #include "auth.h"
 #include "save.h"
+#include "subgroddit_handler.h"
 
 boolean run = true;
 
@@ -67,9 +68,47 @@ void processCommand(char *command, int commandLength) {
         auth_handleProfile(userList, username);
     } 
     
+    else if(str_compare(mainCommand, "POST")== 0){
+        command_post();
+    } 
+    
+    else if(str_compare(mainCommand, "VIEW_POST") == 0){
+        if (commandLength < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            char tempPostId[10];
+            getWord(command, 1, tempPostId);
+            command_view_post(tempPostId);
+        }
+    } 
+    
+    else if(str_compare(mainCommand, "DELETE_POST") == 0){
+                if (commandLength < 2) {
+            printf("ID post tidak boleh kosong!\n");
+        } else {
+            char tempPostId[10];
+            getWord(command, 1, tempPostId);
+            command_delete_post(tempPostId);
+        }
+    } 
+    
+    else if (str_compare(mainCommand, "CREATE_SUBGRODDIT") == 0) {
+        if (commandLength == 2){
+            handleCreateSubgroddit(command);
+        }else{
+            printf(RED"Format VIEW_SUBGRODDIT tidak valid!\n");
+            printf(RED"Gunakan: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
+        }
+        
+    }
+
+    else if (str_compare(mainCommand, "VIEW_SUBGRODDIT") == 0) {
+        handleViewSubgroddit(command);
+    }
+    
     else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
         saveDataHandler();
-    } 
+    }  
     
     else {
         printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
