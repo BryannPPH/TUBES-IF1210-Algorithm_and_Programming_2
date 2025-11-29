@@ -1,82 +1,73 @@
 #include "../include/core/social_command.h"
 
-void followUser(User currentUser, User targetUser)
+void followUser(int targetID)
 {
-    if (targetUser.id < 0 || targetUser.id >= MAX_USER_ID)
+    if (targetID < 0 || targetID >= MAX_USER_ID)
     {
-        printf("Tidak ada user dengan ID %d!\n", targetUser.id);
-        return;
+        printf("Tidak ada user dengan ID %d!\n", targetID);
     }
-
-    if (currentUser.id == targetUser.id)
+    User *targetUsername = user_getById(userList, targetID);
+    if (loggedInUser->id == targetID)
     {
         printf("Anda tidak dapat mengikuti diri anda sendiri!\n");
-        return false;
     }
-    if (social_following(&listSocial, currentUser.id, targetUser.id))
+    if (social_following(&listSocial, loggedInUser->id, targetID))
     {
-        printf("Anda sudah mengikuti %s\n", targetUser.username);
-        return false;
+        printf("Anda sudah mengikuti %s\n", targetUsername->username);
     }
 
-    social_addFollower(&listSocial, currentUser.id, targetUser.id);
-    printf("Anda berhasil mengikuti %s!\n", targetUser.username);
-    return true;
+    social_addFollower(&listSocial, loggedInUser->id, targetUsername->id);
+
+    printf("Anda berhasil mengikuti %s!\n", targetUsername->username);
 }
-void unfollowUser(User currentUser, User targetUser)
+void unfollowUser(int targetID)
 {
-    if (targetUser.id < 0 || targetUser.id >= MAX_USER_ID)
+    if (targetID < 0 || targetID >= MAX_USER_ID)
     {
-        printf("Tidak ada user dengan ID %d!\n", targetUser.id);
-        return;
+        printf("Tidak ada user dengan ID %d!\n", targetID);
     }
-
-    if (currentUser.id == targetUser.id)
+    User *targetUsername = user_getById(userList, targetID);
+    if (loggedInUser->id == targetID)
     {
         printf("Anda tidak dapat berhenti mengikuti diri anda sendiri!\n");
-        return false;
     }
 
-    if (!social_following(&listSocial, currentUser.id, targetUser.id))
+    if (!social_following(&listSocial, loggedInUser->id, targetUsername->id))
     {
-        printf("Anda belum mengikuti %s!\n", targetUser.username);
-        return false;
+        printf("Anda belum mengikuti %s!\n", targetUsername->username);
     }
-    social_unfollow(&listSocial, currentUser.id, targetUser.id);
-    printf("Anda berhasil tidak mengikuti %s lagi!", targetUser.username);
-    return true;
+    social_unfollow(&listSocial, loggedInUser->id, targetUsername->id);
+    printf("Anda berhasil tidak mengikuti %s lagi!", targetUsername->username);
 }
-void removeFollower(User currentUser, User targetUser)
+void removeFollower(int targetID)
 {
-    if (targetUser.id < 0 || targetUser.id >= MAX_USER_ID)
+    if (targetID < 0 || targetID >= MAX_USER_ID)
     {
-        printf("Tidak ada user dengan ID %d!\n", targetUser.id);
-        return;
+        printf("Tidak ada user dengan ID %d!\n", targetID);
     }
+    User *targetUser = user_getById(userList, targetID);
 
-    if (currentUser.id == targetUser.id)
+    if (loggedInUser->id == targetUser->id)
     {
         printf("Anda tidak dapat meniadakan anda sendiri!\n");
-        return false;
     }
 
-    social_removeFollower(&listSocial, currentUser.id, targetUser.id);
-    printf("Anda berhasil remove %s dari pengikut anda!\n", targetUser.username);
-    return true;
+    social_removeFollower(&listSocial, loggedInUser->id, targetUser->id);
+    printf("Anda berhasil remove %s dari pengikut anda!\n", targetUser->username);
 }
 
-void viewFollowers(User user)
+void viewFollowers(int userID)
 {
-    if (user.id < 0 || user.id >= MAX_USER_ID)
+    if (userID < 0 || userID >= MAX_USER_ID)
     {
-        printf("Tidak ada user dengan ID %d\n", user.id);
-        return;
+        printf("Tidak ada user dengan ID %d\n", userID);
     }
-    List *followerList = social_getFollowers(&listSocial, user.id);
+    User *user = user_getById(userList, userID);
+    List *followerList = social_getFollowers(&listSocial, user->id);
 
-    printf("Pengikut %s : ", user.username);
+    printf("Pengikut %s : ", user->username);
 
-    if (followerList->length == 0)
+    if (followerList->length <= 0)
     {
         printf("Belum ada Followers!");
     }
@@ -97,18 +88,17 @@ void viewFollowers(User user)
         }
     }
     list_delete(followerList);
-    return true;
 }
-void viewFollowing(User user)
+void viewFollowing(int userID)
 {
-    if (user.id < 0 || user.id >= MAX_USER_ID)
+    if (userID < 0 || userID >= MAX_USER_ID)
     {
-        printf("Tidak ada user dengan ID %d\n", user.id);
-        return;
+        printf("Tidak ada user dengan ID %d\n", userID);
     }
-    List *followingList = social_getFollowing(&listSocial, user.id);
+    User *user = user_getById(userList, userID);
+    List *followingList = social_getFollowing(&listSocial, userID);
 
-    printf("Following %s : ", user.username);
+    printf("Following %s : ", user->username);
 
     if (followingList->length == 0)
     {
@@ -133,7 +123,6 @@ void viewFollowing(User user)
     }
 
     list_delete(followingList);
-    return true;
 }
 
 // belum di test
