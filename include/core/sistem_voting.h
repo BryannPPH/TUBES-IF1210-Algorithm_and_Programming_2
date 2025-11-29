@@ -7,6 +7,10 @@
 #include "../adt/boolean.h"
 #include "../adt/post.h"
 #include "../adt/comment.h"
+#include "../core/auth.h"
+#include "../core/sistem_voting.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef struct SistemVoting
 {
@@ -20,6 +24,8 @@ typedef struct VoteKeys
     int target_id;
     VoteTarget target;
 } VoteKeys;
+
+extern SistemVoting *sv;
 
 /**
  * @brief Membuat sistem voting baru
@@ -42,7 +48,7 @@ void sistem_voting_delete(SistemVoting *sv);
  * @param target_id ID post/comment yang di vote
  * @param target Jenis target (post/comment)
  */
-Vote *getVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target);
+Vote *getVote(SistemVoting *sv, int target_id, VoteTarget target);
 
 /**
  * @brief Menambahkan vote baru
@@ -55,12 +61,11 @@ Vote *getVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target);
  * @return true jika berhasil, false jika gagal
  */
 
-boolean addVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target, VoteType type, User **userList, int author_id);
+boolean addVote(SistemVoting *sv, int target_id, VoteTarget target, VoteType type, int author_id);
 
 /**
  * @brief Mengubah vote yang udah ada
  * @param sv Sistem Voting
- * @param user_id ID User
  * @param target_id ID target
  * @param target Jenis target
  * @param new_type Vote type baru
@@ -69,16 +74,8 @@ boolean addVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target,
  * @return true jika berhasil, false jika belum pernah vote
  */
 
-boolean ubahVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target,
-                 VoteType typeBaru, User **userList, int author_id);
-
-/**
- * @brief Fungsi comparator untuk mencari vote berdasarkan user_id, target_id, dan target
- * @param a Pointer ke Vote
- * @param b Pointer ke VoteKeys
- * @return 0 jika match, non-zero jika tidak match
- */
-int cmpByUserAndTarget(const void *a, const void *b);
+boolean ubahVote(SistemVoting *sv, VoteTarget target,
+                 VoteType typeBaru, int author_id);
 
 /**
  * @brief Membatalkan vote / remove vote
@@ -90,8 +87,8 @@ int cmpByUserAndTarget(const void *a, const void *b);
  * @param author_id ID pemilik konten
  * @return true jika berhasil, false jika belum pernah vote
  */
-boolean removeVote(SistemVoting *sv, int user_id, int target_id, VoteTarget target,
-                   User **userList, int author_id);
+boolean removeVote(SistemVoting *sv, int target_id, VoteTarget target,
+                   int author_id);
 
 /**
  * @brief Menghitung total upvote untuk target tertentu
@@ -122,7 +119,7 @@ int countDownVotes(SistemVoting *sv, int target_id, VoteTarget target);
  * @param userList Array User
  */
 
-void command_upVotePost(SistemVoting *sv, User *current_user, int post_id, Post **postList, User **userList);
+void command_upVotePost(SistemVoting *sv, int post_id);
 
 /**
  * @brief Handler untuk command DOWNVOTE_POST
@@ -133,7 +130,7 @@ void command_upVotePost(SistemVoting *sv, User *current_user, int post_id, Post 
  * @param userList Array User
  */
 
-void command_downVotePost(SistemVoting *sv, User *current_user, int post_id, Post **postList, User **userList);
+void command_downVotePost(SistemVoting *sv, int post_id);
 
 /**
  * @brief Handler untuk command UNDO_VOTE_POST
@@ -144,7 +141,7 @@ void command_downVotePost(SistemVoting *sv, User *current_user, int post_id, Pos
  * @param userList Array User
  */
 
-void command_undoVotePost(SistemVoting *sv, User *current_user, int post_id, Post **postList, User **userList);
+void command_undoVotePost(SistemVoting *sv, int post_id);
 
 /**
  * @brief Handler untuk command UPVOTE_COMMENT
@@ -156,7 +153,7 @@ void command_undoVotePost(SistemVoting *sv, User *current_user, int post_id, Pos
  * @param userList Array User
  */
 
-void command_upVoteComment(SistemVoting *sv, User *current_user, int post_id, int comment_id, Post **postList, User **userList);
+void command_upVoteComment(SistemVoting *sv, int post_id, int comment_id);
 
 /**
  * @brief Handler untuk command DOWNVOTE_COMMENT
@@ -168,7 +165,7 @@ void command_upVoteComment(SistemVoting *sv, User *current_user, int post_id, in
  * @param userList Array User
  */
 
-void command_downVoteComment(SistemVoting *sv, User *current_user, int post_id, int comment_id, Post **postList, User **userList);
+void command_downVoteComment(SistemVoting *sv, int post_id, int comment_id);
 
 /**
  * @brief Handler untuk command UNDO_VOTE_COMMENT
@@ -180,6 +177,6 @@ void command_downVoteComment(SistemVoting *sv, User *current_user, int post_id, 
  * @param userList Array User
  */
 
-void command_undoVoteComment(SistemVoting *sv, User *current_user, int post_id, int comment_id, Post **postList, User **userList);
+void command_undoVoteComment(SistemVoting *sv, int post_id, int comment_id);
 
 #endif

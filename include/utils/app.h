@@ -4,13 +4,14 @@
 #include "boolean.h"
 #include "cliParser.h"
 #include "csvParser.h"
+#include "save.h"
+#include "user_interface.h"
+#include "color.h"
 
 extern boolean run;
 extern boolean isParsingData;
 
-int compareString(char *a, char *b);
-
-void processCommand(char *command);
+void processCommand(char *command, int commandLength);
 
 void initializeData(const char *foldername);
 

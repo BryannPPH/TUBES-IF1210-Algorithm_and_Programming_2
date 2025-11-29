@@ -1,23 +1,37 @@
 #include <stdio.h>
 
-#include "../include/utils/app.h"
+#include "app.h"
 
-int main() {
+int main(int argc, char *argv[])
+{
+    if (argc < 2)
+    {
+        initializeData("data/file1");
+    }
+    else
+    {
+        initializeData(argv[1]);
+    }
+
     char command[MAX_COMMAND];
-    
-    initializeData("file1");
     printData();
+    printTitle();
 
-    while(run) {
-        printf(">> ");
+    while (run)
+    {
+        int commandLength = 0;
+        printf(YELLOW ">> ");
 
-        getCommand(command);
+        getCommand(command, &commandLength);
 
-        if (command[0] == '\0') continue;
+        printf(RESET);
 
-        processCommand(command);
+        if (command[0] == '\0')
+            continue;
 
-        printf("command: %s\n", command);
+        processCommand(command, commandLength);
+
+        printf(BLUE "\n=========================================================================================================\n" RESET);
     }
 
     return 0;
