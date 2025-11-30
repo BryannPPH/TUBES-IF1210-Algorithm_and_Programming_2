@@ -1,15 +1,14 @@
 #include <stdio.h>
 
 #include "string_utils.h"
-#include "../core/feature_post.h"
-#include "../core/sistem_voting.h"
+#include "feature_post.h"
+#include "sistem_voting.h"
+#include "feature_post.h"
 #include "app.h"
 #include "cliParser.h"
 #include "auth.h"
 #include "save.h"
-#include "subgroddit_handler.h"
-#include "auth.h"
-#include "save.h"
+#include "user_interface.h"
 
 boolean run = true;
 
@@ -327,6 +326,150 @@ void processCommand(char *command, int commandLength)
     {
         saveDataHandler();
     }
+    else if (str_compare(mainCommand, "FOLLOW") == 0)
+    {
+        if (commandLength != 2)
+        {
+            if (commandLength == 1)
+            {
+                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
+                printf("Apakah maksudmu '%sFOLLOW <username>%s'?\n", YELLOW, RESET);
+            }
+            else
+            {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+                printf("Apakah maksudmu '%sFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        char targetusername[USERNAME_MAX_LENGTH];
+        getWord(command, 1, targetusername);
+
+        User *targetUser = user_getByUsername(userList, targetusername);
+
+        if (targetUser == NULL)
+        {
+            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
+            return;
+        }
+
+        followUser(targetUser->id);
+    }
+    else if (str_compare(mainCommand, "UNFOLLOW") == 0)
+    {
+        if (commandLength != 2)
+        {
+            if (commandLength == 1)
+            {
+                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
+                printf("Apakah maksudmu '%sUNFOLLOW <username>%s'?\n", YELLOW, RESET);
+            }
+            else
+            {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+                printf("Apakah maksudmu '%sUNFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+        char targetusername[USERNAME_MAX_LENGTH];
+        getWord(command, 1, targetusername);
+
+        User *targetUser = user_getByUsername(userList, targetusername);
+
+        if (targetUser == NULL)
+        {
+            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
+            return;
+        }
+        unfollowUser(targetUser->id);
+    }
+    else if (str_compare(mainCommand, "FOLLOWERS") == 0)
+    {
+        if (commandLength != 2)
+        {
+            if (commandLength == 1)
+            {
+                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
+                printf("Apakah maksudmu '%sFOLLOWERS <username>%s'?\n", YELLOW, RESET);
+            }
+            else
+            {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+                printf("Apakah maksudmu '%sFOLLOWERS %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+        char targetusername[USERNAME_MAX_LENGTH];
+        getWord(command, 1, targetusername);
+
+        User *targetUser = user_getByUsername(userList, targetusername);
+
+        if (targetUser == NULL)
+        {
+            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
+            return;
+        }
+        viewFollowers(targetUser->id);
+    }
+    else if (str_compare(mainCommand, "FOLLOWING") == 0)
+    {
+        if (commandLength != 2)
+        {
+            if (commandLength == 1)
+            {
+                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
+                printf("Apakah maksudmu '%sFOLLOWING <username>%s'?\n", YELLOW, RESET);
+            }
+            else
+            {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                getWord(command, 1, tempUsername);
+                printf("Apakah maksudmu '%sFOLLOWING %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+        char targetusername[USERNAME_MAX_LENGTH];
+        getWord(command, 1, targetusername);
+
+        User *targetUser = user_getByUsername(userList, targetusername);
+
+        if (targetUser == NULL)
+        {
+            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
+            return;
+        }
+        viewFollowing(targetUser->id);
+    }
+
     else
     {
         printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);

@@ -1,4 +1,4 @@
-#include "../core/feature_post.h"
+#include "feature_post.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -96,6 +96,11 @@ void command_post() {
 }
 
 void command_view_post(const char *idToken) {
+    if (loggedInUser == NULL) {
+        printf("Anda harus login untuk membuat post!\n");
+        return;
+    }
+
     if (idToken == NULL) {
         printf("VIEW_POST butuh argumen.\n");
         return;
@@ -136,7 +141,7 @@ void command_view_post(const char *idToken) {
 
 void command_delete_post(const char *idToken) {
     if (loggedInUser == NULL) {
-        printf("Anda harus login.\n");
+        printf("Anda harus login untuk menghapus post!\n");
         return;
     }
     if (idToken == NULL) {

@@ -8,6 +8,7 @@
 #include "user_interface.h"
 #include "color.h"
 #include "sistem_voting.h"
+#include "social_command.h"
 
 extern boolean run;
 extern boolean isParsingData;
