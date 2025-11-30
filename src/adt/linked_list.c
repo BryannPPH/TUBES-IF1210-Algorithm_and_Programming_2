@@ -5,7 +5,7 @@
 
 
 Node* node_create(void *data) { 
-    Node *pNode = malloc(sizeof(Node));
+    Node *pNode = (Node *) malloc(sizeof(Node));
     if(!pNode) {
         fprintf(stderr, "Failed to initialize Node Linked List.\n");
         return NULL;
@@ -30,13 +30,6 @@ List *list_create() {
     l->first = l->last = NULL;
     l->length = 0;
     return l;
-}
-
-void initList(List *list) {
-    if (!list) return;
-    list->first = NULL;
-    list->last = NULL;
-    list->length = 0;
 }
 
 void list_delete(List *list) {

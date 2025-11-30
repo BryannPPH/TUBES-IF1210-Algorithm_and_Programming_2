@@ -7,6 +7,9 @@
 #include "cliParser.h"
 #include "auth.h"
 #include "save.h"
+#include "subgroddit_handler.h"
+#include "auth.h"
+#include "save.h"
 
 boolean run = true;
 

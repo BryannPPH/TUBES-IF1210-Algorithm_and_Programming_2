@@ -3,7 +3,7 @@
 char currentChar;
 boolean EOP;
 
-static FILE *pita = NULL;
+FILE *pita = NULL;
 static int retval;
 
 void startCharacter(const char *filename)

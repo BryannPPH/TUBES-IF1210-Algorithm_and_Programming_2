@@ -3,12 +3,17 @@
 #include "comment.h"
 #include "user.h"
 #include "string_utils.h"
-#include "../utils/app.h"
-
+#include "app.h"
+#include <stdio.h>
+#include <stdlib.h>
 Post *postList[POST_MAX_ID] = { NULL };
 
 Post *post_create(Post **postList, int id, int subgroddit_id, int author_id, TimeStamp created_at) {
     Post *p = (Post *)malloc(sizeof(Post));
+    if (p == NULL) {
+        fprintf(stderr, "Memory allocation failed for Post\n");
+        return NULL;
+    }
     p->id = id;
     p->subgroddit_id = subgroddit_id;
     p->author_id = author_id;
@@ -80,8 +85,8 @@ int post_compareNewer(const void *a, const void *b) {
 int post_compareHotter(const void *a, const void *b) {
     Post *postA = (Post *)a;
     Post *postB = (Post *)b;
-    int scoreA = postA->upvotes - postA->downvotes;
-    int scoreB = postB->upvotes - postB->downvotes;
+    int scoreA = postA->upvotes;
+    int scoreB = postB->upvotes;
     return scoreB - scoreA; // A lebih hot dari B jika skornya lebih tinggi
 }
 

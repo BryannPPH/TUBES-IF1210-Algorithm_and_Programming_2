@@ -26,6 +26,8 @@ int main(int argc, char *argv[])
 
         printf(RESET);
 
+        printf(RESET);
+
         if (command[0] == '\0')
             continue;
 
