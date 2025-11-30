@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "string_utils.h"
-#include "../core/feature_post.h"
+#include "feature_post.h"
 #include "app.h"
 #include "cliParser.h"
 #include "auth.h"
@@ -14,7 +14,6 @@
 boolean run = true;
 
 boolean isParsingData = true;
-
 
 void processCommand(char *command, int commandLength) {
     char mainCommand[MAX_COMMAND];
@@ -99,9 +98,9 @@ void processCommand(char *command, int commandLength) {
     else if (str_compare(mainCommand, "CREATE_SUBGRODDIT") == 0) {
         if (commandLength == 2){
             handleCreateSubgroddit(command);
-        }else{
-            printf(RED"Format VIEW_SUBGRODDIT tidak valid!\n");
-            printf(RED"Gunakan: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
+        }else {
+            printf(RED"Format CREATE_SUBGRODDIT tidak valid!\n");
+            printf(RED"Gunakan: CREATE_SUBGRODDIT <NAME>\n");
         }
         
     }
