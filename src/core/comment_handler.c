@@ -135,10 +135,10 @@ void comment_handleDelete(char *postID, char *commentID) {
     }
 
     printf("Yakin ingin menghapus komentar #%d dan semua balasan di bawahnya?\n(Y/N) >> ", commentId);
-    char confirmation[4];
-    cli_getInput(confirmation, sizeof(confirmation));
-    str_trim(confirmation);
-    if (str_equalsIgnoreCase(confirmation, "Y")) {
+    char buff[4];
+    cli_getInput(buff, sizeof(buff));
+    str_trim(buff);
+    if (buff[0] == 'Y' || buff[0] == 'y') {
         comment_removeFromParent(target);
         comment_delete(target);
         printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentId);
