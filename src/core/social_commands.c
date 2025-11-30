@@ -1,4 +1,12 @@
-#include "../include/core/social_command.h"
+#include "social_command.h"
+
+#include "boolean.h"
+#include "social.h"
+#include "user.h"
+#include "string_utils.h"
+#include "linked_list.h"
+#include "auth.h"
+
 
 void followUser(int targetID)
 {
@@ -16,7 +24,7 @@ void followUser(int targetID)
         printf("Anda sudah mengikuti %s\n", targetUsername->username);
     }
 
-    social_addFollower(&listSocial, loggedInUser->id, targetUsername->id);
+    social_follow(&listSocial, loggedInUser->id, targetUsername->id);
 
     printf("Anda berhasil mengikuti %s!\n", targetUsername->username);
 }
@@ -39,22 +47,7 @@ void unfollowUser(int targetID)
     social_unfollow(&listSocial, loggedInUser->id, targetUsername->id);
     printf("Anda berhasil tidak mengikuti %s lagi!", targetUsername->username);
 }
-void removeFollower(int targetID)
-{
-    if (targetID < 0 || targetID >= MAX_USER_ID)
-    {
-        printf("Tidak ada user dengan ID %d!\n", targetID);
-    }
-    User *targetUser = user_getById(userList, targetID);
 
-    if (loggedInUser->id == targetUser->id)
-    {
-        printf("Anda tidak dapat meniadakan anda sendiri!\n");
-    }
-
-    social_removeFollower(&listSocial, loggedInUser->id, targetUser->id);
-    printf("Anda berhasil remove %s dari pengikut anda!\n", targetUser->username);
-}
 
 void viewFollowers(int userID)
 {
@@ -89,6 +82,7 @@ void viewFollowers(int userID)
     }
     list_delete(followerList);
 }
+
 void viewFollowing(int userID)
 {
     if (userID < 0 || userID >= MAX_USER_ID)
@@ -124,5 +118,3 @@ void viewFollowing(int userID)
 
     list_delete(followingList);
 }
-
-// belum di test
