@@ -2,10 +2,15 @@
 
 #include "app.h"
 
-int main(int argc, char *argv[]) {
-    if (argc < 2) {
+int main(int argc, char *argv[])
+{
+    sv = sistem_voting_create();
+    if (argc < 2)
+    {
         initializeData("data/file1");
-    } else {
+    }
+    else
+    {
         initializeData(argv[1]);
     }
 
@@ -13,19 +18,23 @@ int main(int argc, char *argv[]) {
     printData();
     printTitle();
 
-    while(run) {
+    while (run)
+    {
         int commandLength = 0;
-        printf(YELLOW">> ");
+        printf(YELLOW ">> ");
 
         getCommand(command, &commandLength);
 
         printf(RESET);
 
-        if (command[0] == '\0') continue;
+        printf(RESET);
+
+        if (command[0] == '\0')
+            continue;
 
         processCommand(command, commandLength);
 
-        printf(BLUE"\n=========================================================================================================\n"RESET);
+        printf(BLUE "\n=========================================================================================================\n" RESET);
     }
 
     return 0;

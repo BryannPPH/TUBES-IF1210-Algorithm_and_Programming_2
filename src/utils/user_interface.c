@@ -2,7 +2,8 @@
 
 #include <stdio.h>
 
-void printTitle(){
+void printTitle()
+{
     printf(YELLOW);
     printf(BOLD);
 

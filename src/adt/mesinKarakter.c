@@ -6,18 +6,24 @@ boolean EOP;
 FILE *pita = NULL;
 static int retval;
 
-void startCharacter(const char *filename) {
-    if (pita != NULL && pita != stdin) {
+void startCharacter(const char *filename)
+{
+    if (pita != NULL && pita != stdin)
+    {
         // fclose(pita);
     }
 
-    if (filename == NULL) {
+    if (filename == NULL)
+    {
         pita = stdin;
-    } else {
+    }
+    else
+    {
         pita = fopen(filename, "r");
-        if (pita == NULL) {
+        if (pita == NULL)
+        {
             printf("Gabisa buka %s\n", filename);
-            
+
             currentChar = MARK;
             EOP = true;
             pita = stdin;
@@ -28,16 +34,19 @@ void startCharacter(const char *filename) {
     advanceCharacter();
 }
 
-void advanceCharacter() {
+void advanceCharacter()
+{
     retval = fscanf(pita, "%c", &currentChar);
 
-    if (retval == EOF) {
+    if (retval == EOF)
+    {
         currentChar = MARK;
     }
 
     EOP = (currentChar == MARK);
 
-    if (EOP && pita != stdin) {
+    if (EOP && pita != stdin)
+    {
         fclose(pita);
     }
 }
