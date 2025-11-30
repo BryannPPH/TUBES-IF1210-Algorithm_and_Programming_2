@@ -1,5 +1,5 @@
 #include "../../include/core/sistem_voting.h"
-
+SistemVoting *sv = NULL;
 SistemVoting *sistem_voting_create()
 {
     SistemVoting *sv = (SistemVoting *)malloc(sizeof(SistemVoting));
@@ -11,7 +11,7 @@ SistemVoting *sistem_voting_create()
     return sv;
 }
 
-void sistem_voting_delete(SistemVoting *sv)
+void sistem_voting_delete()
 {
     if (sv == NULL)
         return;
@@ -27,7 +27,7 @@ void sistem_voting_delete(SistemVoting *sv)
     free(sv);
 }
 
-Vote *getVote(SistemVoting *sv, int target_id, VoteTarget target)
+Vote *getVote(int target_id, VoteTarget target)
 {
     Node *current = sv->votes->first;
 
@@ -43,10 +43,10 @@ Vote *getVote(SistemVoting *sv, int target_id, VoteTarget target)
 
     return NULL;
 }
-boolean addVote(SistemVoting *sv, int target_id, VoteTarget target, VoteType type, int author_id)
+boolean addVote(int target_id, VoteTarget target, VoteType type, int author_id)
 {
     // di cek dulu udah pernah vote apa belum
-    Vote *udahAdaVote = getVote(sv, loggedInUser->id, target);
+    Vote *udahAdaVote = getVote(target_id, target);
     if (udahAdaVote != NULL)
     {
         return false; // kalo udah nanti return false
@@ -74,10 +74,10 @@ boolean addVote(SistemVoting *sv, int target_id, VoteTarget target, VoteType typ
     return true;
 }
 
-boolean ubahVote(SistemVoting *sv, VoteTarget target,
+boolean ubahVote(int target_id, VoteTarget target,
                  VoteType typeBaru, int author_id)
 {
-    Vote *vote = getVote(sv, loggedInUser->id, target);
+    Vote *vote = getVote(target_id, target);
 
     if (vote == NULL)
     {
@@ -101,7 +101,7 @@ boolean ubahVote(SistemVoting *sv, VoteTarget target,
     return true;
 }
 
-boolean removeVote(SistemVoting *sv, int target_id, VoteTarget target,
+boolean removeVote(int target_id, VoteTarget target,
                    int author_id)
 {
     VoteKeys key = {loggedInUser->id, target_id, target};
@@ -136,7 +136,7 @@ boolean removeVote(SistemVoting *sv, int target_id, VoteTarget target,
     return true;
 }
 
-int countUpVotes(SistemVoting *sv, int target_id, VoteTarget target)
+int countUpVotes(int target_id, VoteTarget target)
 {
     int krk = 0;
     Node *current = sv->votes->first;
@@ -154,7 +154,7 @@ int countUpVotes(SistemVoting *sv, int target_id, VoteTarget target)
     return krk; // mengembalikan total upvote
 }
 
-int countDownVotes(SistemVoting *sv, int target_id, VoteTarget target)
+int countDownVotes(int target_id, VoteTarget target)
 {
     int krk = 0; // variabel count
     Node *current = sv->votes->first;
@@ -172,7 +172,7 @@ int countDownVotes(SistemVoting *sv, int target_id, VoteTarget target)
     return krk; // mengembalikan total upvote
 }
 
-void command_upVotePost(SistemVoting *sv, int post_id)
+void command_upVotePost(int post_id)
 {
 
     Post *post = post_getById(postList, post_id);
@@ -189,11 +189,11 @@ void command_upVotePost(SistemVoting *sv, int post_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, post_id, POST);
+    Vote *udahPernahVote = getVote(post_id, POST);
 
     if (udahPernahVote == NULL)
     {
-        addVote(sv, post_id, POST, UPVOTE, post->author_id);
+        addVote(post_id, POST, UPVOTE, post->author_id);
 
         post->upvotes++;
         printf("BERHASIL UPVOTE PADA POST [P%03d]. \n", post_id);
@@ -204,14 +204,14 @@ void command_upVotePost(SistemVoting *sv, int post_id)
     }
     else
     {
-        ubahVote(sv, POST, UPVOTE, post->author_id);
+        ubahVote(post_id, POST, UPVOTE, post->author_id);
         post->upvotes++;
         post->downvotes--;
         printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIUBAH MENJADI UPVOTE.\n", post_id);
     }
 }
 
-void command_downVotePost(SistemVoting *sv, int post_id)
+void command_downVotePost(int post_id)
 {
 
     Post *post = post_getById(postList, post_id);
@@ -227,11 +227,11 @@ void command_downVotePost(SistemVoting *sv, int post_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, post_id, POST);
+    Vote *udahPernahVote = getVote(post_id, POST);
 
     if (udahPernahVote == NULL)
     {
-        addVote(sv, post_id, POST, DOWNVOTE, post->author_id);
+        addVote(post_id, POST, DOWNVOTE, post->author_id);
 
         post->downvotes++;
         printf("BERHASIL DOWNVOTE PADA POST [P%03d]. \n", post_id);
@@ -242,14 +242,14 @@ void command_downVotePost(SistemVoting *sv, int post_id)
     }
     else
     {
-        ubahVote(sv, POST, DOWNVOTE, post->author_id);
+        ubahVote(post_id, POST, DOWNVOTE, post->author_id);
         post->upvotes--;
         post->downvotes++;
         printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIUBAH MENJADI DOWNVOTE.\n", post_id);
     }
 }
 
-void command_undoVotePost(SistemVoting *sv, int post_id)
+void command_undoVotePost(int post_id)
 {
 
     Post *post = post_getById(postList, post_id);
@@ -259,7 +259,7 @@ void command_undoVotePost(SistemVoting *sv, int post_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, post_id, POST);
+    Vote *udahPernahVote = getVote(post_id, POST);
 
     if (udahPernahVote == NULL)
     {
@@ -276,12 +276,12 @@ void command_undoVotePost(SistemVoting *sv, int post_id)
         post->downvotes--;
     }
 
-    removeVote(sv, post_id, POST, post->author_id);
+    removeVote(post_id, POST, post->author_id);
 
     printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIBATALKAN! \n", post_id);
 }
 
-void command_upVoteComment(SistemVoting *sv, int post_id, int comment_id)
+void command_upVoteComment(int post_id, int comment_id)
 {
     Post *post = post_getById(postList, post_id);
     if (post == NULL)
@@ -302,11 +302,11 @@ void command_upVoteComment(SistemVoting *sv, int post_id, int comment_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, comment_id, COMMENT);
+    Vote *udahPernahVote = getVote(comment_id, COMMENT);
 
     if (udahPernahVote == NULL)
     {
-        addVote(sv, comment_id, COMMENT, UPVOTE, comment->author_id);
+        addVote(comment_id, COMMENT, UPVOTE, comment->author_id);
 
         comment->upvotes++;
         printf("ANDA BERHASIL MEMBERIKAN UPVOTE PADA KOMENTAR #%d di post [P%03d]. \n", comment_id, post_id);
@@ -317,7 +317,7 @@ void command_upVoteComment(SistemVoting *sv, int post_id, int comment_id)
     }
     else
     {
-        ubahVote(sv, COMMENT, UPVOTE, comment->author_id);
+        ubahVote(comment_id, COMMENT, UPVOTE, comment->author_id);
 
         comment->upvotes++;
         comment->downvotes--;
@@ -326,7 +326,7 @@ void command_upVoteComment(SistemVoting *sv, int post_id, int comment_id)
     }
 }
 
-void command_downVoteComment(SistemVoting *sv, int post_id, int comment_id)
+void command_downVoteComment(int post_id, int comment_id)
 {
     Post *post = post_getById(postList, post_id);
     if (post == NULL)
@@ -341,11 +341,11 @@ void command_downVoteComment(SistemVoting *sv, int post_id, int comment_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, comment_id, COMMENT);
+    Vote *udahPernahVote = getVote(comment_id, COMMENT);
 
     if (udahPernahVote == NULL)
     {
-        addVote(sv, comment_id, COMMENT, DOWNVOTE, comment->author_id);
+        addVote(comment_id, COMMENT, DOWNVOTE, comment->author_id);
 
         comment->downvotes++;
         printf("ANDA BERHASIL MEMBERIKAN DOWNVOTE PADA KOMENTAR #%d DI POST [P%03d]. \n", comment_id, post_id);
@@ -356,7 +356,7 @@ void command_downVoteComment(SistemVoting *sv, int post_id, int comment_id)
     }
     else
     {
-        ubahVote(sv, COMMENT, DOWNVOTE, comment->author_id);
+        ubahVote(comment_id, COMMENT, DOWNVOTE, comment->author_id);
 
         comment->upvotes--;
         comment->downvotes++;
@@ -365,7 +365,7 @@ void command_downVoteComment(SistemVoting *sv, int post_id, int comment_id)
     }
 }
 
-void command_undoVoteComment(SistemVoting *sv, int post_id, int comment_id)
+void command_undoVoteComment(int post_id, int comment_id)
 {
     Post *post = post_getById(postList, post_id);
     if (post == NULL)
@@ -380,7 +380,7 @@ void command_undoVoteComment(SistemVoting *sv, int post_id, int comment_id)
         return;
     }
 
-    Vote *udahPernahVote = getVote(sv, loggedInUser->id, COMMENT);
+    Vote *udahPernahVote = getVote(loggedInUser->id, COMMENT);
 
     if (udahPernahVote == NULL)
     {
@@ -396,7 +396,7 @@ void command_undoVoteComment(SistemVoting *sv, int post_id, int comment_id)
     {
         comment->downvotes--;
     }
-    removeVote(sv, post_id, COMMENT, comment->author_id);
+    removeVote(comment_id, COMMENT, comment->author_id);
 
     printf("COMMENT DENGAN ID %03d DI POST [P%03d] BERHASIL DIBATALKAN! \n", comment_id, post_id);
 }

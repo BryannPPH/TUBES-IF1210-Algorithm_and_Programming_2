@@ -115,6 +115,210 @@ void processCommand(char *command, int commandLength)
             command_delete_post(tempPostId);
         }
     }
+    else if (str_compare(mainCommand, "UPVOTE_POST") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 2)
+        {
+            printf(RED "Format: UPVOTE_POST <post_id>\n" RESET);
+            printf("Contoh: UPVOTE_POST P001\n");
+            return;
+        }
+
+        char postIdStr[10];
+        getWord(command, 1, postIdStr);
+
+        // Parse P001 -> 1
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        command_upVotePost(post_id);
+    }
+
+    else if (str_compare(mainCommand, "DOWNVOTE_POST") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 2)
+        {
+            printf(RED "Format: DOWNVOTE_POST <post_id>\n" RESET);
+            printf("Contoh: DOWNVOTE_POST P001\n");
+            return;
+        }
+
+        char postIdStr[10];
+        getWord(command, 1, postIdStr);
+
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        command_downVotePost(post_id);
+    }
+
+    else if (str_compare(mainCommand, "UNDO_VOTE_POST") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 2)
+        {
+            printf(RED "Format: UNDO_VOTE_POST <post_id>\n" RESET);
+            printf("Contoh: UNDO_VOTE_POST P001\n");
+            return;
+        }
+
+        char postIdStr[10];
+        getWord(command, 1, postIdStr);
+
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        command_undoVotePost(post_id);
+    }
+
+    else if (str_compare(mainCommand, "UPVOTE_COMMENT") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 3)
+        {
+            printf(RED "Format: UPVOTE_COMMENT <post_id> <comment_id>\n" RESET);
+            printf("Contoh: UPVOTE_COMMENT P001 3\n");
+            return;
+        }
+
+        char postIdStr[10];
+        char commentIdStr[10];
+        getWord(command, 1, postIdStr);
+        getWord(command, 2, commentIdStr);
+
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        int comment_id = atoi(commentIdStr);
+
+        command_upVoteComment(post_id, comment_id);
+    }
+
+    else if (str_compare(mainCommand, "DOWNVOTE_COMMENT") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 3)
+        {
+            printf(RED "Format: DOWNVOTE_COMMENT <post_id> <comment_id>\n" RESET);
+            printf("Contoh: DOWNVOTE_COMMENT P001 3\n");
+            return;
+        }
+
+        char postIdStr[10];
+        char commentIdStr[10];
+        getWord(command, 1, postIdStr);
+        getWord(command, 2, commentIdStr);
+
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        int comment_id = atoi(commentIdStr);
+
+        command_downVoteComment(post_id, comment_id);
+    }
+
+    else if (str_compare(mainCommand, "UNDO_VOTE_COMMENT") == 0)
+    {
+        if (loggedInUser == NULL)
+        {
+            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
+            return;
+        }
+
+        if (commandLength != 3)
+        {
+            printf(RED "Format: UNDO_VOTE_COMMENT <post_id> <comment_id>\n" RESET);
+            printf("Contoh: UNDO_VOTE_COMMENT P001 3\n");
+            return;
+        }
+
+        char postIdStr[10];
+        char commentIdStr[10];
+        getWord(command, 1, postIdStr);
+        getWord(command, 2, commentIdStr);
+
+        int post_id = -1;
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
+        {
+            post_id = atoi(&postIdStr[1]);
+        }
+        else
+        {
+            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
+            return;
+        }
+
+        int comment_id = atoi(commentIdStr);
+
+        command_undoVoteComment(post_id, comment_id);
+    }
 
     else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1)
     {
