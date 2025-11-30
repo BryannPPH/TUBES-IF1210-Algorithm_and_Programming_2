@@ -1,9 +1,21 @@
+#include "csv_parser.h"
+
 #include <stdio.h>
 #include <stdlib.h>
-#include "csv_parser.h"
-#include "mesin_karakter.h"
 
-void parseUserCSV(const char *filename, User *userList[]) {
+#include "mesin_karakter.h"
+#include "user.h"
+#include "voting.h"
+#include "post.h"
+#include "comment.h"
+#include "social.h"
+#include "subgroddit.h"
+#include "mesin_kata.h"
+#include "time_stamp.h"
+#include "string_utils.h"
+
+
+void parseUserCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 

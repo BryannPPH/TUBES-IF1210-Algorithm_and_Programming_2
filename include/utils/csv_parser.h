@@ -1,20 +1,8 @@
 #ifndef CSVPARSER_H
 #define CSVPARSER_H
 
-#include <stdio.h>
-#include "user.h"
-#include "voting.h"
-#include "post.h"
-#include "comment.h"
-#include "social.h"
-#include "subgroddit.h"
 
-
-#include "mesin_kata.h"
-#include "time_stamp.h"
-#include "string_utils.h"
-
-void parseUserCSV(const char *filename, User *userList[]);
+void parseUserCSV(const char *filename);
 
 void parsePostCSV(const char *filename);
 

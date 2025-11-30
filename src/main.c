@@ -1,5 +1,10 @@
 #include <stdio.h>
 
+#include "auth_handler.h"
+#include "mesin_kata.h"
+#include "csv_parser.h"
+#include "cli_parser.h"
+#include "user_interface.h"
 #include "app.h"
 
 int main(int argc, char *argv[]) {
@@ -16,11 +21,16 @@ int main(int argc, char *argv[]) {
 
     while (run) {
         int commandLength = 0;
-        printf(CYAN ">> ");
+        if (loggedInUser != NULL) {
+            printf(CYAN "[%s] >> " RESET, loggedInUser->username);
+        } else {
+            printf(GREEN "[Guest] >> " RESET);
+        }
         cli_getCommand(command, &commandLength);
         printf(RESET);
         if (command[0] == '\0') continue;
         processCommand(command, commandLength);
+        printf("\n");
     }
 
     return 0;

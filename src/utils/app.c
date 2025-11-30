@@ -1,14 +1,17 @@
-#include <stdio.h>
-
-#include "string_utils.h"
-#include "post_handler.h"
-#include "vote_handler.h"
 #include "app.h"
-#include "cli_parser.h"
+
+#include <stdio.h>
+#include "mesin_kata.h"
 #include "auth_handler.h"
-#include "save.h"
 #include "subgroddit_handler.h"
+#include "post_handler.h"
 #include "comment_handler.h"
+#include "vote_handler.h"
+#include "social_handler.h"
+#include "save.h"
+#include "csv_parser.h"
+#include "cli_parser.h"
+#include "string_utils.h"
 #include "user_interface.h"
 
 boolean run = true;
@@ -508,7 +511,7 @@ void initializeData(const char *folderName)
 
     char pathUser[256];
     snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
-    parseUserCSV(pathUser, userList);
+    parseUserCSV(pathUser);
 
     char pathSubgroddit[256];
     snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
