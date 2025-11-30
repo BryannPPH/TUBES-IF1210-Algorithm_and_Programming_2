@@ -15,21 +15,39 @@ typedef struct TimeStamp {
     int second;
 } TimeStamp;
 
-/** @brief Waktu sekarang */
+/**
+ * @brief Waktu sekarang.
+ * @return TimeStamp sekarang.
+ */
 TimeStamp timeStamp_now();
 
-/** @brief Buat struct dari format "YYYY-MM-DD HH:MM:SS" */
+/**
+ * @brief Membuat TimeStamp dari string format "YYYY-MM-DD HH:MM:SS".
+ * @param str Buffer sumber (20 karakter)
+ * @return TimeStamp hasil parsing.
+ */
 TimeStamp timeStamp_fromString(char str[20]);
 
-/** @brief Format keluaran "YYYY-MM-DD HH:MM:SS" */
+/**
+ * @brief Mengubah TimeStamp menjadi string "YYYY-MM-DD HH:MM:SS".
+ * @param t TimeStamp yang akan diformat.
+ * @param buffer Buffer tujuan (20 karakter)
+ */
 void timeStamp_toString(TimeStamp t, char buffer[20]);
 
-/** @return true jika t1 lebih awal dari t2 */
+/**
+ * @brief Membandingkan apakah t1 terjadi sebelum t2.
+ * @param t1 TimeStamp pertama.
+ * @param t2 TimeStamp kedua.
+ * @return true jika t1 lebih awal dari t2.
+ */
 boolean timeStamp_earlier(TimeStamp t1, TimeStamp t2);
 
-/** 
- * @brief membandingkan 2 timestamp sebagai pointer generik
- * @return 0 jika sama, 1 jika t1 lebih awal dr t2, -1 jika t2 lebih awal dr t1
+/**
+ * @brief Fungsi pembanding generik untuk dua TimeStamp.
+ * @param t1 Pointer ke TimeStamp pertama.
+ * @param t2 Pointer ke TimeStamp kedua.
+ * @return 0 jika sama, >0 jika t1 lebih dulu, <0 jika t2 lebih dulu.
  */
 int timeStamp_cmp(const void *t1, const void *t2);
 
