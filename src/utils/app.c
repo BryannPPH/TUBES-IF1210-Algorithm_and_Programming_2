@@ -1,8 +1,12 @@
 #include <stdio.h>
 
 #include "string_utils.h"
+#include "feature_post.h"
 #include "app.h"
 #include "cliParser.h"
+#include "auth.h"
+#include "save.h"
+#include "subgroddit_handler.h"
 #include "auth.h"
 #include "save.h"
 
@@ -30,13 +34,9 @@ void processCommand(char *command, int commandLength)
         }
 
         auth_handleLogin(userList);
-    }
-
-    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1)
-    {
-        if (commandLength > 1)
-        {
-            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+    } else if(str_compare(command, "LOGOUT") == 0) {
+        if(commandLength > 1) {
+            printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
             printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
             return;
         }
