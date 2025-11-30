@@ -1,4 +1,5 @@
-#include "../../include/core/sistem_voting.h"
+#include "vote_handler.h"
+
 SistemVoting *sv = NULL;
 SistemVoting *sistem_voting_create()
 {

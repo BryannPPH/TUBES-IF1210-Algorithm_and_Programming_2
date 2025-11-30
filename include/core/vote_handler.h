@@ -1,14 +1,14 @@
 #ifndef SISTEM_VOTING_H
 #define SISTEM_VOTING_H
 
-#include "../adt/voting.h"
-#include "../adt/linked_list.h"
-#include "../adt/user.h"
-#include "../adt/boolean.h"
-#include "../adt/post.h"
-#include "../adt/comment.h"
-#include "../core/auth.h"
-#include "../core/sistem_voting.h"
+#include "voting.h"
+#include "linked_list.h"
+#include "user.h"
+#include "boolean.h"
+#include "post.h"
+#include "comment.h"
+#include "auth_handler.h"
+#include "vote_handler.h"
 #include <stdio.h>
 #include <stdlib.h>
 

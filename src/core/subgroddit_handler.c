@@ -1,5 +1,5 @@
 #include "subgroddit_handler.h"
-#include "auth.h"
+#include "auth_handler.h"
 
 boolean isSubgrodditFull(Subgroddit **subgrodditList) {
     return subgrodditList[MAX_SUB_ID - 1] != NULL;

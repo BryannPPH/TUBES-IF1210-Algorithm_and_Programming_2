@@ -1,11 +1,11 @@
-#include "social_command.h"
+#include "social_handler.h"
 
 #include "boolean.h"
 #include "social.h"
 #include "user.h"
 #include "string_utils.h"
 #include "linked_list.h"
-#include "auth.h"
+#include "auth_handler.h"
 
 
 void followUser(int targetID)

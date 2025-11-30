@@ -1,9 +1,9 @@
-#include "feature_post.h"
+#include "post_handler.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "auth.h"
+#include "auth_handler.h"
 #include "app.h"
 #include "time_stamp.h"
 #include "post.h"

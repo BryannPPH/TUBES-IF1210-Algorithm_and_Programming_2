@@ -7,8 +7,8 @@
 #include "save.h"
 #include "user_interface.h"
 #include "color.h"
-#include "sistem_voting.h"
-#include "social_command.h"
+#include "vote_handler.h"
+#include "social_handler.h"
 
 extern boolean run;
 extern boolean isParsingData;

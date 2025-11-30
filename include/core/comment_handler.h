@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "auth.h"
+#include "auth_handler.h"
 #include "cli_parser.h"
 #include "comment.h"
 #include "post.h"
