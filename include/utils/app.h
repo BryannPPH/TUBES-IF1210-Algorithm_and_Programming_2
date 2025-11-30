@@ -4,12 +4,7 @@
 #include "boolean.h"
 
 extern boolean run;
-extern boolean isParsingData;
 
-void processCommand(char *command, int commandLength);
-
-void initializeData(const char *foldername);
-
-void printData();
+void app_handleCommand(char *args, int argsCount);
 
 #endif

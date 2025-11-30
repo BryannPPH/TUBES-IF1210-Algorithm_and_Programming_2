@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include <stdio.h>
+#include "subgroddit.h"
 #include "mesin_kata.h"
 #include "auth_handler.h"
 #include "subgroddit_handler.h"
@@ -16,9 +17,7 @@
 
 boolean run = true;
 
-boolean isParsingData = true;
-
-void processCommand(char *args, int argsCount) {
+void app_handleCommand(char *args, int argsCount) {
     char mainCommand[MAX_INPUT];
     cli_getKata(args, 0, mainCommand);
 
@@ -503,199 +502,5 @@ void processCommand(char *args, int argsCount) {
     
     else {
         printf(RED"Perintah '%s' tidak dikenali.\n"RESET, args);
-    }
-}
-
-void initializeData(const char *folderName)
-{
-
-    char pathUser[256];
-    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
-    parseUserCSV(pathUser);
-
-    char pathSubgroddit[256];
-    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
-    parseSubgrodditCSV(pathSubgroddit);
-
-    char pathPost[256];
-    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
-    parsePostCSV(pathPost);
-
-    char pathComment[256];
-    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
-    parseCommentCSV(pathComment);
-
-    char pathVoting[256];
-    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
-    parseVotingCSV(pathVoting);
-
-    char pathSocial[256];
-    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
-    parseSocialCSV(pathSocial);
-
-    isParsingData = false;
-}
-
-void printCommentRecursive(Comment *c, int indent)
-{
-    for (int i = 0; i < indent; i++)
-        printf("  ");
-    printf("Comment ID: %d\n", c->id);
-    for (int i = 0; i < indent; i++)
-        printf("  ");
-    printf("Author ID: %d\n", c->author_id);
-    for (int i = 0; i < indent; i++)
-        printf("  ");
-    printf("Content: %s\n", c->content);
-    for (int i = 0; i < indent; i++)
-        printf("  ");
-    printf("Upvotes: %d\n", c->upvotes);
-    for (int i = 0; i < indent; i++)
-        printf("  ");
-    printf("Downvotes: %d\n", c->downvotes);
-    printf("\n");
-
-    Node *rNode = c->replies ? c->replies->first : NULL;
-    while (rNode)
-    {
-        printCommentRecursive((Comment *)rNode->data, indent + 1);
-        rNode = rNode->next;
-    }
-}
-
-void printCommentVotesRecursive(Comment *c)
-{
-    Node *vNode = c->votes ? c->votes->first : NULL;
-    while (vNode)
-    {
-        Vote *v = (Vote *)vNode->data;
-        printf("Comment ID: %d, User ID: %d, Type: %s\n", v->target_id, v->user_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
-        vNode = vNode->next;
-    }
-    Node *rNode = c->replies ? c->replies->first : NULL;
-    while (rNode)
-    {
-        printCommentVotesRecursive((Comment *)rNode->data);
-        rNode = rNode->next;
-    }
-}
-
-void printData()
-{
-    for (int i = 0; i < MAX_USER_ID; i++)
-    {
-        if (userList[i] == NULL)
-            continue;
-        printf("ID: %d\n", userList[i]->id);
-        printf("Username: %s\n", userList[i]->username);
-        printf("Password: %s\n", userList[i]->password);
-        printf("Karma: %d\n", userList[i]->karma);
-        char buf[20];
-        timeStamp_toString(userList[i]->created_at, buf);
-        printf("Created At: %s\n", buf);
-        printf("\n");
-    }
-
-    // Print all posts
-    printf("=== POSTS ===\n");
-    for (int i = 0; i < POST_MAX_ID; i++)
-    {
-        Post *p = postList[i];
-        if (p == NULL)
-            continue;
-        printf("Post ID: %d\n", p->id);
-        printf("Subgroddit ID: %d\n", p->subgroddit_id);
-        printf("Author ID: %d\n", p->author_id);
-        printf("Title: %s\n", p->title);
-        printf("Content: %s\n", p->content);
-        char buf[20];
-        timeStamp_toString(p->created_at, buf);
-        printf("Created At: %s\n", buf);
-        printf("Upvotes: %d\n", p->upvotes);
-        printf("Downvotes: %d\n", p->downvotes);
-        printf("\n");
-    }
-
-    // Print all comments
-    printf("=== COMMENTS ===\n");
-    for (int i = 0; i < POST_MAX_ID; i++)
-    {
-        Post *p = postList[i];
-        if (p == NULL)
-            continue;
-        Node *cNode = p->comments->first;
-        while (cNode)
-        {
-            printCommentRecursive((Comment *)cNode->data, 0);
-            cNode = cNode->next;
-        }
-    }
-
-    // Print all votes for posts
-    printf("=== POST VOTES ===\n");
-    for (int i = 0; i < POST_MAX_ID; i++)
-    {
-        Post *p = postList[i];
-        if (p == NULL)
-            continue;
-        Node *vNode = p->votes->first;
-        while (vNode)
-        {
-            Vote *v = (Vote *)vNode->data;
-            printf("Post ID: %d, User ID: %d, Type: %s\n", v->target_id, v->user_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
-            vNode = vNode->next;
-        }
-    }
-
-    // Print all votes for comments
-    printf("=== COMMENT VOTES ===\n");
-    for (int i = 0; i < POST_MAX_ID; i++)
-    {
-        Post *p = postList[i];
-        if (p == NULL)
-            continue;
-        Node *cNode = p->comments->first;
-        while (cNode)
-        {
-            printCommentVotesRecursive((Comment *)cNode->data);
-            cNode = cNode->next;
-        }
-    }
-
-    printf("=== SOCIAL ===\n");
-    for (int i = 0; i < MAX_ID; i++)
-    {
-        for (int j = 0; j < MAX_ID; j++)
-        {
-            if (socialList.matrix[i][j])
-            {
-                printf("User ID %d follows User ID %d\n", i, j);
-            }
-        }
-    }
-
-    // Print mutual follows (opsional)
-    printf("=== MUTUAL FOLLOWS ===\n");
-    for (int i = 0; i < MAX_ID; i++)
-    {
-        for (int j = i + 1; j < MAX_ID; j++)
-        {
-            if (socialList.matrix[i][j] && socialList.matrix[j][i])
-            {
-                printf("User ID %d and User ID %d are mutual followers\n", i, j);
-            }
-        }
-    }
-
-    printf("=== SUBGRODDITS ===\n");
-    for (int i = 0; i < MAX_SUB_ID; i++)
-    {
-        Subgroddit *sg = subgrodditList[i];
-        if (sg == NULL)
-            continue;
-        printf("Subgroddit ID: %d\n", sg->id);
-        printf("Name: %s\n", sg->name);
-        printf("Jumlah Post: %d\n", sg->posts ? sg->posts->length : 0);
-        printf("\n");
     }
 }

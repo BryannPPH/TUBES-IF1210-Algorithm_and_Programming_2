@@ -9,13 +9,12 @@
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        initializeData("data/file1");
+        load("data/file1");
     } else {
-        initializeData(argv[1]);
+        load(argv[1]);
     }
 
     char command[MAX_INPUT];
-    printData();
     ui_printTitle();
     ui_printSeparatorFull();
 
@@ -29,7 +28,7 @@ int main(int argc, char *argv[]) {
         cli_getCommand(command, &commandLength);
         printf(RESET);
         if (command[0] == '\0') continue;
-        processCommand(command, commandLength);
+        app_handleCommand(command, commandLength);
         printf("\n");
     }
 

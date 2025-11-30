@@ -1,7 +1,16 @@
+#include "save.h"
+
 #include <stdio.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include "save.h"
+
+#include "user.h"
+#include "post.h"
+#include "comment.h"
+#include "subgroddit.h"
+#include "social.h"
+#include "string_utils.h"
+#include "time_stamp.h"
 
 int createDirectory(const char *path) {
 #ifdef _WIN32
