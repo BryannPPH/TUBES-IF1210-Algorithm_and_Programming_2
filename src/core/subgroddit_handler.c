@@ -9,6 +9,8 @@
 #include "time_stamp.h"
 #include "user.h"
 
+#include "auth_handler.h"
+
 #include "string_utils.h"
 #include "user_interface.h"
 
@@ -84,6 +86,11 @@ Subgroddit *validateViewArgs(char *name, char *mode, char *order) {
 }
 
 void subgroddit_handleView(char *name, char *mode, char *order) {
+    if (loggedInUser == NULL) {
+        printf(RED "Anda harus login terlebih dahulu untuk melihat Subgroddit!\n" RESET);
+        return;
+    }
+
     if (name == NULL || mode == NULL || order == NULL) return;
 
     Subgroddit *target = validateViewArgs(name, mode, order);
@@ -112,6 +119,11 @@ void subgroddit_handleView(char *name, char *mode, char *order) {
 }
 
 void subgroddit_handleCreate(char *name) {
+    if (loggedInUser == NULL) {
+        printf(RED "Anda harus login terlebih dahulu untuk membuat Subgroddit!\n" RESET);
+        return;
+    }
+
     if (subgroddit_isFull(subgrodditList)) {
         printf(RED "Mohon maaf, database Subgroddit sudah penuh\n" RESET);
         return;
