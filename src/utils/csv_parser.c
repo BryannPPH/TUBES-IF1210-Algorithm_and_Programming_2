@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "csvParser.h"
-#include "mesinKarakter.h"
+#include "csv_parser.h"
+#include "mesin_karakter.h"
 
 void parseUserCSV(const char *filename, User *userList[]) {
     startCharacter(filename);

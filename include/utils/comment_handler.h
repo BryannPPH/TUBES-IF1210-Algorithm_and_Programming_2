@@ -5,7 +5,7 @@
 #include <stdlib.h>
 
 #include "auth.h"
-#include "cliParser.h"
+#include "cli_parser.h"
 #include "comment.h"
 #include "post.h"
 #include "string_utils.h"

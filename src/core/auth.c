@@ -1,8 +1,8 @@
 #include "auth.h"
 
 #include "user.h"
-#include "mesinKata.h"
-#include "cliParser.h"
+#include "mesin_kata.h"
+#include "cli_parser.h"
 #include "string_utils.h"
 #include "linked_list.h"
 #include "post.h"

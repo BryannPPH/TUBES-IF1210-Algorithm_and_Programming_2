@@ -1,7 +1,7 @@
 #ifndef SUBGRODDIT_HANDLER_H
 #define SUBGRODDIT_HANDLER_H
 
-#include "cliParser.h"
+#include "cli_parser.h"
 #include "subgroddit.h"
 #include <stdio.h>
 #include "linked_list.h"

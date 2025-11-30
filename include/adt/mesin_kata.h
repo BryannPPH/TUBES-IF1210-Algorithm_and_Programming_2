@@ -1,7 +1,7 @@
 #ifndef MESINKATA_H
 #define MESINKATA_H
 
-#include "mesinKarakter.h"
+#include "mesin_karakter.h"
 #include "boolean.h"
 
 #define NMax 1024

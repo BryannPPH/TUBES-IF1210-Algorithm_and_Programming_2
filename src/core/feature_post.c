@@ -8,7 +8,7 @@
 #include "time_stamp.h"
 #include "post.h"
 #include "subgroddit.h"
-#include "cliParser.h"
+#include "cli_parser.h"
 #include "user.h"
 #include "string_utils.h"
 

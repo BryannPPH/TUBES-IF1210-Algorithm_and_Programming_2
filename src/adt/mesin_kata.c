@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "mesinKata.h"
+#include "mesin_kata.h"
 
 boolean EndWord;
 Word currentWord;
