@@ -3,15 +3,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "mesin_karakter.h"
-#include "user.h"
-#include "voting.h"
-#include "post.h"
 #include "comment.h"
+#include "mesin_karakter.h"
+#include "mesin_kata.h"
+#include "post.h"
 #include "social.h"
 #include "subgroddit.h"
-#include "mesin_kata.h"
 #include "time_stamp.h"
+#include "user.h"
+#include "voting.h"
+
 #include "string_utils.h"
 
 boolean isParsingData = true;

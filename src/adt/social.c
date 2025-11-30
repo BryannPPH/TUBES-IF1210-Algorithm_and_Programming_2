@@ -1,5 +1,7 @@
 #include "social.h"
 
+#include <stdlib.h>
+
 Social socialList = { 0 };
 
 boolean social_following(int x, int y) {

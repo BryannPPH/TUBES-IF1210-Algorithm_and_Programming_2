@@ -4,13 +4,14 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-#include "user.h"
-#include "post.h"
 #include "comment.h"
-#include "subgroddit.h"
+#include "post.h"
 #include "social.h"
-#include "string_utils.h"
+#include "subgroddit.h"
 #include "time_stamp.h"
+#include "user.h"
+
+#include "string_utils.h"
 
 int createDirectory(const char *path) {
 #ifdef _WIN32

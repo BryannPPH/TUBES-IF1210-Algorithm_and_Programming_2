@@ -1,11 +1,11 @@
 #include "social_handler.h"
 
 #include <stdio.h>
-#include "boolean.h"
+
+#include "linked_list.h"
 #include "social.h"
 #include "user.h"
-#include "string_utils.h"
-#include "linked_list.h"
+
 #include "auth_handler.h"
 
 

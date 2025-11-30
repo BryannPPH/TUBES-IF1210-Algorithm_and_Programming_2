@@ -3,12 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "auth_handler.h"
-#include "cli_parser.h"
+#include "boolean.h"
 #include "comment.h"
 #include "post.h"
-#include "string_utils.h"
 #include "time_stamp.h"
+
+#include "auth_handler.h"
+
+#include "cli_parser.h"
+#include "string_utils.h"
 
 static boolean parsePostId(const char *token, int *postId) {
     if (token == NULL || token[0] == '\0') return false;

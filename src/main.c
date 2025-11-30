@@ -1,11 +1,13 @@
 #include <stdio.h>
 
-#include "auth_handler.h"
 #include "mesin_kata.h"
-#include "csv_parser.h"
-#include "cli_parser.h"
-#include "user_interface.h"
+
+#include "auth_handler.h"
+
 #include "app.h"
+#include "cli_parser.h"
+#include "csv_parser.h"
+#include "user_interface.h"
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {

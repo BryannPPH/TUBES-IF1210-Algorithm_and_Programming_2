@@ -2,11 +2,13 @@
 
 #include <stdio.h>
 
-#include "subgroddit.h"
+#include "boolean.h"
 #include "linked_list.h"
-#include "time_stamp.h"
 #include "post.h"
+#include "subgroddit.h"
+#include "time_stamp.h"
 #include "user.h"
+
 #include "string_utils.h"
 #include "user_interface.h"
 

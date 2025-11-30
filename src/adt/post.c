@@ -1,11 +1,13 @@
 #include "post.h"
 
-#include "comment.h"
-#include "user.h"
-#include "string_utils.h"
-#include "csv_parser.h"
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "comment.h"
+#include "user.h"
+
+#include "csv_parser.h"
+#include "string_utils.h"
 
 Post *postList[POST_MAX_ID] = { NULL };
 

@@ -1,8 +1,7 @@
-#include <stdio.h>
+#include "cli_parser.h"
 
 #include "mesin_karakter.h"
 #include "mesin_kata.h"
-#include "cli_parser.h"
 
 void cli_getCommand(char *cmd, int *commandLength) {
     int pos = 0; 

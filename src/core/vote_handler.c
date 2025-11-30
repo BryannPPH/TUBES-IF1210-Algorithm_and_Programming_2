@@ -4,11 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "auth_handler.h"
-#include "post.h"
-#include "comment.h"
 #include "boolean.h"
+#include "comment.h"
 #include "linked_list.h"
+#include "post.h"
+
+#include "auth_handler.h"
 
 static boolean parsePostId(const char *token, int *postId) {
     if (token == NULL || token[0] == '\0') {

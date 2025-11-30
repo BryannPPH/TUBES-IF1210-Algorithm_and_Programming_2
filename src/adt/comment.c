@@ -1,10 +1,12 @@
 #include "comment.h"
 
-#include "user.h"
-#include "csv_parser.h"
-#include "string_utils.h"
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "user.h"
+
+#include "csv_parser.h"
+#include "string_utils.h"
 
 
 long long nextCommentID = 1;

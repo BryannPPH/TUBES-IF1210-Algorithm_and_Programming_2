@@ -1,6 +1,7 @@
 #include "subgroddit.h"
 
 #include <stdlib.h>
+
 #include "string_utils.h"
 
 Subgroddit *subgrodditList[MAX_SUB_ID] = { NULL };

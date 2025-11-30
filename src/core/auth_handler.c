@@ -1,17 +1,16 @@
 #include "auth_handler.h"
 
-#include "user.h"
-#include "mesin_kata.h"
-#include "cli_parser.h"
-#include "string_utils.h"
+#include <stdio.h>
+
+#include "boolean.h"
 #include "linked_list.h"
 #include "post.h"
-#include "time_stamp.h"
-#include "subgroddit.h"
-#include "comment.h"
 #include "social.h"
+#include "subgroddit.h"
+#include "time_stamp.h"
 
-#include <stdio.h>
+#include "cli_parser.h"
+#include "string_utils.h"
 
 User *loggedInUser = NULL;
 

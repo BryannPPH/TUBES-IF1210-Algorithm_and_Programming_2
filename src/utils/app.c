@@ -1,17 +1,20 @@
 #include "app.h"
 
 #include <stdio.h>
-#include "subgroddit.h"
+
 #include "mesin_kata.h"
+#include "subgroddit.h"
+
 #include "auth_handler.h"
-#include "subgroddit_handler.h"
-#include "post_handler.h"
 #include "comment_handler.h"
-#include "vote_handler.h"
+#include "post_handler.h"
 #include "social_handler.h"
-#include "save.h"
-#include "csv_parser.h"
+#include "subgroddit_handler.h"
+#include "vote_handler.h"
+
 #include "cli_parser.h"
+#include "csv_parser.h"
+#include "save.h"
 #include "string_utils.h"
 #include "user_interface.h"
 
