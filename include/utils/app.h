@@ -2,21 +2,9 @@
 #define APP_H
 
 #include "boolean.h"
-#include "cliParser.h"
-#include "csvParser.h"
-#include "save.h"
-#include "user_interface.h"
-#include "color.h"
-#include "sistem_voting.h"
-#include "social_command.h"
 
 extern boolean run;
-extern boolean isParsingData;
 
-void processCommand(char *command, int commandLength);
-
-void initializeData(const char *foldername);
-
-void printData();
+void app_handleCommand(char *args, int argsCount);
 
 #endif

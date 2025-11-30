@@ -1,7 +1,17 @@
+#include "save.h"
+
 #include <stdio.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include "save.h"
+
+#include "comment.h"
+#include "post.h"
+#include "social.h"
+#include "subgroddit.h"
+#include "time_stamp.h"
+#include "user.h"
+
+#include "string_utils.h"
 
 int createDirectory(const char *path) {
 #ifdef _WIN32
@@ -134,7 +144,7 @@ static void saveSocialCSV(const char *folderName) {
     fprintf(fsocial, "user_id,following_id\n");
     for (int i = 0; i < MAX_ID; i++) {
         for (int j = 0; j < MAX_ID; j++) {
-            if (listSocial.matrix[i][j]) {
+            if (socialList.matrix[i][j]) {
                 fprintf(fsocial, "USER%03d,USER%03d\n", i, j);
             }
         }

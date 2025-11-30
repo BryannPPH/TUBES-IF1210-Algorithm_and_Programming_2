@@ -25,12 +25,40 @@ typedef struct User {
  */
 extern User *userList[MAX_USER_ID];
 
+/**
+ * @brief Membuat user baru dan menaruhnya pada slot id tertentu.
+ * @param userList Array global user.
+ * @param id ID yang akan dipakai.
+ * @param username Username unik.
+ * @param password Password tersimpan.
+ * @param created_at Timestamp pembuatan.
+ * @param karma Nilai karma awal.
+ * @return Pointer ke User baru atau NULL jika gagal.
+ */
 User *user_create(User **userList, int id, char *username, char *password, TimeStamp created_at, int karma);
 
+/**
+ * @brief Mengecek apakah username masih tersedia (case-insensitive).
+ * @param userList Array global user.
+ * @param username Kandidat username.
+ * @return true jika belum dipakai.
+ */
 boolean user_usernameAvailable(User **userList, char *username);
 
+/**
+ * @brief Mengambil user berdasarkan username.
+ * @param userList Array global user.
+ * @param username Username yang dicari.
+ * @return Pointer ke User atau NULL.
+ */
 User *user_getByUsername(User **userList, char *username);
 
+/**
+ * @brief Mengambil user berdasarkan ID.
+ * @param userList Array global user.
+ * @param id ID target.
+ * @return Pointer ke User atau NULL.
+ */
 User *user_getById(User **userList, int id);
 
 #endif

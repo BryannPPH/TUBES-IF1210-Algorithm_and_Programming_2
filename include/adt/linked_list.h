@@ -37,44 +37,116 @@ typedef struct List {
 
 // Konstruktor dan Destruktor
 
+/**
+ * @brief Mengalokasikan node baru dengan data tertentu.
+ * @param data Pointer data yang akan disimpan.
+ * @return Pointer Node baru atau NULL bila gagal.
+ */
 Node *node_create(void *data);
 
+/**
+ * @brief Membebaskan node dari memori (tanpa menyentuh data).
+ * @param node Pointer node yang akan dihapus.
+ */
 void node_delete(Node* node);
 
+/**
+ * @brief Membuat list kosong dengan panjang nol.
+ * @return Pointer List baru atau NULL bila alokasi gagal.
+ */
 List *list_create();
 
+/**
+ * @brief Menghapus seluruh node pada list lalu membebaskan list.
+ * @param list Pointer list target.
+ */
 void list_delete(List *list);
 
 // Insertion
 
+/**
+ * @brief Menyisipkan elemen baru di depan list.
+ * @param list List tujuan.
+ * @param data Pointer data yang akan ditampung.
+ */
 void list_insertFirst(List *list, void *data);
 
+/**
+ * @brief Menyisipkan elemen baru di belakang list.
+ * @param list List tujuan.
+ * @param data Pointer data baru.
+ */
 void list_insertLast(List *list, void *data);
 
+/**
+ * @brief Menyisipkan elemen pada index tertentu (0-based).
+ * @param list List tujuan.
+ * @param data Pointer data baru.
+ * @param index Posisi penyisipan (0..length).
+ */
 void list_insertAt(List *list, void *data, int index);
 
 // Removal
 
+/**
+ * @brief Mengambil dan menghapus elemen pertama.
+ * @param list List target.
+ * @return Pointer data yang dihapus atau NULL jika kosong.
+ */
 void *list_removeFirst(List *list);
 
+/**
+ * @brief Mengambil dan menghapus elemen terakhir.
+ * @param list List target.
+ * @return Pointer data yang dihapus atau NULL jika kosong.
+ */
 void *list_removeLast(List *list);
 
+/**
+ * @brief Menghapus elemen pada index tertentu.
+ * @param list List target.
+ * @param index Posisi elemen (0-based).
+ * @return Pointer data yang dihapus atau NULL bila index tidak valid.
+ */
 void *list_removeAt(List *list, int index);
 
 // Getters
 
+/**
+ * @brief Mengambil data di node pertama tanpa menghapusnya.
+ */
 void *list_getFirst(List *list);
 
+/**
+ * @brief Mengambil data di node terakhir tanpa menghapus.
+ */
 void *list_getLast(List *list);
 
+/**
+ * @brief Mengambil data pada index tertentu tanpa menghapus.
+ * @param list List target.
+ * @param index Posisi data (0-based).
+ */
 void *list_getAt(List *list, int index);
 
 // Setters
 
+/**
+ * @brief Mengganti data pada node pertama.
+ */
 void list_setFirst(List *list, void *data);
 
+/**
+ * @brief Mengganti data pada node terakhir.
+ */
 void list_setLast(List *list, void *data);
 
+/**
+ * @brief Mengganti data pada index tertentu.
+ * @param list List target.
+ * @param data Pointer pengganti.
+ * @param index Posisi node (0-based).
+ */
 void list_setAt(List *list, void *data, int index);
 
 // Search

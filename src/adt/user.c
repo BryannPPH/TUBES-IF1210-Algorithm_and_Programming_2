@@ -1,6 +1,7 @@
 #include "user.h"
 
-#include <stdio.h>
+#include <stdlib.h>
+
 #include "string_utils.h"
 
 User *userList[MAX_USER_ID] = { NULL };

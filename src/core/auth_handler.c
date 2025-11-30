@@ -1,17 +1,16 @@
-#include "auth.h"
-
-#include "user.h"
-#include "mesinKata.h"
-#include "cliParser.h"
-#include "string_utils.h"
-#include "linked_list.h"
-#include "post.h"
-#include "time_stamp.h"
-#include "subgroddit.h"
-#include "comment.h"
-#include "social.h"
+#include "auth_handler.h"
 
 #include <stdio.h>
+
+#include "boolean.h"
+#include "linked_list.h"
+#include "post.h"
+#include "social.h"
+#include "subgroddit.h"
+#include "time_stamp.h"
+
+#include "cli_parser.h"
+#include "string_utils.h"
 
 User *loggedInUser = NULL;
 
@@ -50,7 +49,7 @@ boolean auth_validatePassword(char *password) {
 
 // MAIN FUNCTIONS
 
-void auth_handleRegister(User **userList) {
+void auth_handleRegister() {
     int id = 1;
     while (user_getById(userList, id) != NULL && id < MAX_USER_ID) id++;
     if (id == MAX_USER_ID) {
@@ -72,7 +71,7 @@ void auth_handleRegister(User **userList) {
     printf("6. Selalu akhiri input dengan \";\"\n\n");
     
     printf("Masukkan username: ");
-    getInput(username, sizeof(username));
+    cli_getInput(username, sizeof(username));
     if (!auth_validateUsername(username)) {
         return;
     }
@@ -82,13 +81,13 @@ void auth_handleRegister(User **userList) {
     }
 
     printf("Masukkan password: ");
-    getInput(password, sizeof(password));
+    cli_getInput(password, sizeof(password));
     if (!auth_validatePassword(password)) {
         return;
     }
 
     printf("Konfirmasi password: ");
-    getInput(passwordConfirm, sizeof(passwordConfirm));
+    cli_getInput(passwordConfirm, sizeof(passwordConfirm));
     if (str_compare(password, passwordConfirm) != 0) {
         printf("Password dan konfirmasi password tidak sesuai.\n");
         return;
@@ -104,7 +103,7 @@ void auth_handleRegister(User **userList) {
     }
 }
 
-void auth_handleLogin(User **userList) {
+void auth_handleLogin() {
     if (loggedInUser != NULL) {
         printf("Anda sudah login sebagai %s, silakan logout terlebih dahulu.\n", loggedInUser->username);
         return;
@@ -114,10 +113,10 @@ void auth_handleLogin(User **userList) {
     char password[PASSWORD_MAX_LENGTH];
 
     printf("Masukkan username: ");
-    getInput(username, sizeof(username));
+    cli_getInput(username, sizeof(username));
 
     printf("Masukkan password: ");
-    getInput(password, sizeof(password));
+    cli_getInput(password, sizeof(password));
 
     User *user = user_getByUsername(userList, username);
     if (user == NULL || str_compare(user->password, password) != 0) {
@@ -142,7 +141,7 @@ void auth_handleLogout() {
     return;
 }
 
-void auth_handleProfile(User **userList, char *username) {
+void auth_handleProfile(char *username) {
     if (loggedInUser == NULL) {
         printf("Anda belum login, silakan login terlebih dahulu.\n");
         return;
@@ -157,14 +156,14 @@ void auth_handleProfile(User **userList, char *username) {
     char createdAtStr[TIME_STAMP_LENGTH];
     timeStamp_toString(viewedUser->created_at, createdAtStr);
 
-    List *userPosts = post_filterByUserId(postList, viewedUser->id);
+    List *userPosts = post_filterByUserId(viewedUser->id);
     list_sort(userPosts, post_compareNewer, true);
 
-    int followers = social_getFollowers(&listSocial, viewedUser->id)->length;
-    int following = social_getFollowing(&listSocial, viewedUser->id)->length;
+    int followers = social_getFollowers(viewedUser->id)->length;
+    int following = social_getFollowing(viewedUser->id)->length;
 
     boolean isSelf = (str_compare(loggedInUser->username, viewedUser->username) == 0);
-    boolean isFollowing = social_following(&listSocial, loggedInUser->id, viewedUser->id);
+    boolean isFollowing = social_following(loggedInUser->id, viewedUser->id);
 
     printf("=== Profil %s ===\n", viewedUser->username);
     printf("ID: %d\n", viewedUser->id);
@@ -188,7 +187,7 @@ void auth_handleProfile(User **userList, char *username) {
         Post *p = (Post *)list_getAt(userPosts, i);
         
         char subgrodditName[MAX_NAME_LENGTH];
-        str_copy(subgrodditName, subgroddit_getById(subgrodditList, p->subgroddit_id)->name, sizeof(subgrodditName));
+        str_copy(subgrodditName, subgroddit_getById(p->subgroddit_id)->name, sizeof(subgrodditName));
 
         char postTimeStr[TIME_STAMP_LENGTH];
         timeStamp_toString(p->created_at, postTimeStr);

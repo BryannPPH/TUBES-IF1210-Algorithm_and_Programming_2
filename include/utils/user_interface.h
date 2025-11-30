@@ -3,6 +3,14 @@
 
 #include "color.h"
 
-void printTitle();
+void ui_printTitle();
+
+int ui_getWindowWidth();
+
+void ui_printSeparatorFull();
+
+void ui_printSeparatorHalf();
+
+void ui_printSeparator(int width);
 
 #endif

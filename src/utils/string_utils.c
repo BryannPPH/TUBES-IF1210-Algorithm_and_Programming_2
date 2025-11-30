@@ -76,3 +76,21 @@ char *str_token(char *str, const char *delim) {
 
     return start;
 }
+
+char *str_trim(char *str) {
+    char *end;
+
+    // Trim leading space
+    while (*str == ' ' || *str == '\t' || *str == '\n') str++;
+
+    if (*str == 0) return str; // All spaces
+
+    // Trim trailing space
+    end = str + str_length(str) - 1;
+    while (end > str && (*end == ' ' || *end == '\t' || *end == '\n')) end--;
+
+    // Write new null terminator
+    *(end + 1) = '\0';
+
+    return str;
+}
