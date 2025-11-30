@@ -17,16 +17,52 @@ typedef struct Subgroddit {
  * @brief Array of pointers ke objek Subgroddit.
  * Konsepnya subgrodditList[id] -> Subgroddit dengan id sesuai indexnya.
  * 
- * Kalau ga ada, subgrodditList[id] == NULL
+ * Kalau ga ada, `subgrodditList[id] == NULL`
  */
 extern Subgroddit *subgrodditList[MAX_SUB_ID];
 
-Subgroddit *subgroddit_create(Subgroddit **subgrodditList, int id, char *name);
+/**
+ * @brief Membuat objek Subgroddit baru dengan id dan nama tertentu.
+ * @param id Nilai id unik yang akan diberikan ke Subgroddit baru.
+ * @param name Nama Subgroddit yang akan diikat pada objek baru.
+ * @return Pointer ke Subgroddit yang berhasil dibuat, atau `NULL` jika gagal.
+ */
+Subgroddit *subgroddit_create(int id, char *name);
 
-boolean subgroddit_nameAvailable(Subgroddit **subgrodditList, char *name);
 
-Subgroddit *subgroddit_getByName(Subgroddit **subgrodditList, char *name);
+/**
+ * @brief Mengecek apakah sebuah nama Subgroddit masih tersedia.
+ * @param name Nama yang akan dicek ketersediaannya.
+ * @return true jika nama belum digunakan, false jika nama sudah terdaftar.
+ */
+boolean subgroddit_nameAvailable(char *name);
 
-Subgroddit *subgroddit_getById(Subgroddit **subgrodditList, int id);
+/**
+ * @brief Mengembalikan id terkecil yang belum terpakai oleh Subgroddit manapun.
+ * @return Nilai id yang tersedia, atau MAX_SUB_ID jika seluruh id sudah terpakai.
+ */
+int subgroddit_availableId();
+
+
+/**
+ * @brief Mengecek apakah jumlah Subgroddit telah mencapai kapasitas maksimum.
+ * @return true jika seluruh slot Subgroddit telah terisi, false jika masih ada ruang.
+ */
+boolean subgroddit_isFull();
+
+ 
+/**
+ * @brief Mendapatkan Subgroddit berdasarkan nama.
+ * @param name Nama Subgroddit yang ingin dicari.
+ * @return Pointer ke Subgroddit yang sesuai, atau `NULL` jika tidak ditemukan.
+ */
+Subgroddit *subgroddit_getByName(char *name);
+
+/**
+ * @brief Mendapatkan Subgroddit berdasarkan id.
+ * @param id Nilai id yang ingin dicari.
+ * @return Pointer ke Subgroddit dengan id tersebut, atau `NULL` jika tidak ditemukan.
+ */
+Subgroddit *subgroddit_getById(int id);
 
 #endif

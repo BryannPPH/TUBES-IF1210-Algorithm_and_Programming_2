@@ -15,33 +15,36 @@ boolean run = true;
 
 boolean isParsingData = true;
 
-void processCommand(char *command, int commandLength) {
+void processCommand(char *args, int argsCount) {
     char mainCommand[MAX_INPUT];
-    cli_getKata(command, 0, mainCommand);
+    cli_getKata(args, 0, mainCommand);
 
-    if (str_compare(mainCommand, "q") == 0) run = false;
+    if (str_compare(mainCommand, "q") == 0 || str_compare(mainCommand, "QUIT;") == 0) run = false;
+
+    // AUTHENTICATION COMMANDS
+    // --------------------------------------------------
 
     else if ((str_compare(mainCommand, "LOGIN") == 0)) {
-        if (commandLength > 1) {
-            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sLOGIN%s'?\n", YELLOW, RESET);
             return;
         }
         auth_handleLogin(userList);
     }
 
-    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1) {
-        if (commandLength > 1) {
-            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+    else if ((str_compare(mainCommand, "LOGOUT") == 0)) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
             return;
         }
         auth_handleLogout();
     }
 
-    else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1) {
-        if (commandLength > 1) {
-            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+    else if ((str_compare(mainCommand, "REGISTER") == 0)) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sREGISTER%s'?\n", YELLOW, RESET);
             return;
         }
@@ -49,60 +52,154 @@ void processCommand(char *command, int commandLength) {
     }
 
     else if ((str_compare(mainCommand, "PROFILE") == 0)) {
-        if (commandLength != 2) {
-            if (commandLength == 1) {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
                 printf("Apakah maksudmu '%sPROFILE <username>%s'?\n", YELLOW, RESET);
             }
             
             else {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
                 char tempUsername[USERNAME_MAX_LENGTH];
-                cli_getKata(command, 1, tempUsername);
+                cli_getKata(args, 1, tempUsername);
 
                 printf("Apakah maksudmu '%sPROFILE %s%s'?\n", YELLOW, tempUsername, RESET);
             }
             return;
         }
         char username[USERNAME_MAX_LENGTH];
-        cli_getKata(command, 1, username);
+        cli_getKata(args, 1, username);
 
         auth_handleProfile(userList, username);
     }
 
+    // POST COMMANDS
+    // --------------------------------------------------
+
+
     else if (str_compare(mainCommand, "POST") == 0) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sPOST%s'?\n", YELLOW, RESET);
+            return;
+        }
         command_post();
     }
 
     else if (str_compare(mainCommand, "VIEW_POST") == 0) {
-        if (commandLength < 2) {
-            printf("ID post tidak boleh kosong!\n");
-        }         
-        char tempPostId[10];
-        cli_getKata(command, 1, tempPostId);
-        command_view_post(tempPostId);
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sVIEW_POST <post_id>%s'?\n"YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sVIEW_POST %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char username[USERNAME_MAX_LENGTH];
+        cli_getKata(args, 1, username);
+        command_viewPost(username);
     }
 
     else if (str_compare(mainCommand, "DELETE_POST") == 0) {
-        if (commandLength < 2) {
-            printf("ID post tidak boleh kosong!\n");
-        }
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sDELETE_POST <post_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
 
-        else {
-            char tempPostId[10];
-            cli_getKata(command, 1, tempPostId);
-            command_delete_post(tempPostId);
+                printf("Apakah maksudmu '%sDELETE_POST %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
         }
+        char idToken[20];
+        cli_getKata(args, 1, idToken);
+        command_deletePost(idToken);
     } 
     
+    // SUBGRODDIT COMMANDS
+    // --------------------------------------------------
+
     else if (str_compare(mainCommand, "CREATE_SUBGRODDIT") == 0) {
-        if (commandLength == 2){
-            handleCreateSubgroddit(command);
-        }else {
-            printf(RED"Format CREATE_SUBGRODDIT tidak valid!\n");
-            printf(RED"Gunakan: CREATE_SUBGRODDIT <NAME>\n");
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sCREATE_SUBGRODDIT <name>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sCREATE_SUBGRODDIT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
         }
+        char name[MAX_NAME_LENGTH];
+        cli_getKata(args, 1, name);
+        command_createSubgroddit(name);
     }
+
+    else if (str_compare(mainCommand, "VIEW_SUBGRODDIT") == 0) {
+        if (argsCount != 4) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sVIEW_SUBGRODDIT <name> <mode> <order>%s'?\n", YELLOW, RESET);
+            }
+            
+            else if (argsCount == 2) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sVIEW_SUBGRODDIT %s <mode> <order>%s'?\n", YELLOW, tempUsername, RESET);
+            }
+
+            else if (argsCount == 3) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                char tempMode[10];
+                cli_getKata(args, 1, tempUsername);
+                cli_getKata(args, 2, tempMode);
+
+                printf("Apakah maksudmu '%sVIEW_SUBGRODDIT %s %s <order>%s'?\n", YELLOW, tempUsername, tempMode, RESET);
+            }
+
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sVIEW_SUBGRODDIT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char name[MAX_NAME_LENGTH];
+        cli_getKata(args, 1, name);
+        char mode[10];
+        cli_getKata(args, 2, mode);
+        char order[10];
+        cli_getKata(args, 3, order);
+        command_viewSubgroddit(name, mode, order);
+    }
+
+    // COMMENT AND REPLY COMMANDS
+    // --------------------------------------------------
+
+    // VOTING COMMANDS
+    // --------------------------------------------------
 
     else if (str_compare(mainCommand, "UPVOTE_POST") == 0) {
         if (loggedInUser == NULL) {
@@ -110,14 +207,14 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 2) {
+        if (argsCount != 2) {
             printf(RED "Format: UPVOTE_POST <post_id>\n" RESET);
             printf("Contoh: UPVOTE_POST P001\n");
             return;
         }
 
         char postIdStr[10];
-        cli_getKata(command, 1, postIdStr);
+        cli_getKata(args, 1, postIdStr);
 
         // Parse P001 -> 1
         int post_id = -1;
@@ -139,7 +236,7 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 2)
+        if (argsCount != 2)
         {
             printf(RED "Format: DOWNVOTE_POST <post_id>\n" RESET);
             printf("Contoh: DOWNVOTE_POST P001\n");
@@ -147,7 +244,7 @@ void processCommand(char *command, int commandLength) {
         }
 
         char postIdStr[10];
-        cli_getKata(command, 1, postIdStr);
+        cli_getKata(args, 1, postIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -168,14 +265,14 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 2) {
+        if (argsCount != 2) {
             printf(RED "Format: UNDO_VOTE_POST <post_id>\n" RESET);
             printf("Contoh: UNDO_VOTE_POST P001\n");
             return;
         }
 
         char postIdStr[10];
-        cli_getKata(command, 1, postIdStr);
+        cli_getKata(args, 1, postIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -194,7 +291,7 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 3) {
+        if (argsCount != 3) {
             printf(RED "Format: UPVOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: UPVOTE_COMMENT P001 3\n");
             return;
@@ -202,8 +299,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        cli_getKata(command, 1, postIdStr);
-        cli_getKata(command, 2, commentIdStr);
+        cli_getKata(args, 1, postIdStr);
+        cli_getKata(args, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
@@ -227,7 +324,7 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 3) {
+        if (argsCount != 3) {
             printf(RED "Format: DOWNVOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: DOWNVOTE_COMMENT P001 3\n");
             return;
@@ -235,8 +332,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        cli_getKata(command, 1, postIdStr);
-        cli_getKata(command, 2, commentIdStr);
+        cli_getKata(args, 1, postIdStr);
+        cli_getKata(args, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -256,7 +353,7 @@ void processCommand(char *command, int commandLength) {
             return;
         }
 
-        if (commandLength != 3) {
+        if (argsCount != 3) {
             printf(RED "Format: UNDO_VOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: UNDO_VOTE_COMMENT P001 3\n");
             return;
@@ -264,8 +361,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        cli_getKata(command, 1, postIdStr);
-        cli_getKata(command, 2, commentIdStr);
+        cli_getKata(args, 1, postIdStr);
+        cli_getKata(args, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -282,20 +379,20 @@ void processCommand(char *command, int commandLength) {
         command_undoVoteComment(post_id, comment_id);
     }
 
-    else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
+    else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
         saveDataHandler();
     }
 
     else if ((str_compare(mainCommand, "COMMENT") == 0)){
-        handleComment(command, commandLength);
+        handleComment(args, argsCount);
     }
 
     else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
-        handleDeleteComment(command, commandLength);
+        handleDeleteComment(args, argsCount);
     }
     
     else {
-        printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
+        printf(RED"Perintah '%s' tidak dikenali.\n"RESET, args);
     }
 }
 

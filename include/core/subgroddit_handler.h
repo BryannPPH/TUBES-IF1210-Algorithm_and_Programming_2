@@ -1,23 +1,18 @@
 #ifndef SUBGRODDIT_HANDLER_H
 #define SUBGRODDIT_HANDLER_H
 
-#include "cli_parser.h"
-#include "subgroddit.h"
-#include <stdio.h>
-#include "linked_list.h"
-#include "post.h"
-#include "time_stamp.h"
-#include "user.h"
-#include "string_utils.h"
-
 /**
  * @brief Menangani perintah CREATE_SUBGRODDIT <NAME>.
+ * @param name Nama Subgroddit yang akan dibuat.
  */
-void handleCreateSubgroddit(char *command);
+void subgroddit_handleCreate(char *name);
 
 /**
  * @brief Menangani perintah VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>.
+ * @param name Nama Subgroddit yang akan dilihat.
+ * @param mode Mode penyortiran post: "HOT" atau "NEW".
+ * @param order Urutan penyortiran: "INCR" atau "DECR".
  */
-void handleViewSubgroddit(char *command);
+void subgroddit_handleView(char *name, char* mode, char *order);
 
 #endif

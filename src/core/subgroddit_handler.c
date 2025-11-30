@@ -1,64 +1,43 @@
 #include "subgroddit_handler.h"
 
-#include "mesin_kata.h"
-#include "auth_handler.h"
+#include <stdio.h>
 
-boolean isSubgrodditFull(Subgroddit **subgrodditList) {
-    return subgrodditList[MAX_SUB_ID - 1] != NULL;
-}
+#include "subgroddit.h"
+#include "linked_list.h"
+#include "time_stamp.h"
+#include "post.h"
+#include "user.h"
+#include "string_utils.h"
+#include "user_interface.h"
 
-int availableIdSubgroddit(Subgroddit **subgrodditList) {
-    int i = 1;
-    while (i < MAX_SUB_ID && subgrodditList[i] != NULL) {
-        i++;
-    }
-    return i;
-}
-
-List *subgroddit_clonePosts(Subgroddit *subgroddit) {
-    List *copy = list_create();
-    if (copy == NULL || subgroddit == NULL || subgroddit->posts == NULL) {
-        return copy;
-    }
-
-    Node *current = subgroddit->posts->first;
-    while (current != NULL) {
-        list_insertLast(copy, current->data);
-        current = current->next;
-    }
-
-    return copy;
-}
-
+// Helper
 List *subgroddit_sortPostsByHot(Subgroddit *subgroddit, boolean ascending) {
-    List *sorted = subgroddit_clonePosts(subgroddit);
-    if (sorted == NULL) return NULL;
+    if (subgroddit == NULL || subgroddit->posts == NULL) return NULL;
 
     // ascending (INCR) : skor rendah -> tinggi, descending (DECR) : skor tinggi -> rendah
     boolean descending = !ascending;
-    list_sort(sorted, post_compareHotter, descending);
+    list_sort(subgroddit->posts, post_compareHotter, descending);
 
-    return sorted;
+    return subgroddit->posts;
 }
 
+// Helper
 List *subgroddit_sortPostsByNew(Subgroddit *subgroddit, boolean ascending) {
-    List *sorted = subgroddit_clonePosts(subgroddit);
-    if (sorted == NULL) return NULL;
+    if (subgroddit == NULL || subgroddit->posts == NULL) return NULL;
 
     // ascending (INCR) : lama -> baru, descending (DECR) : baru -> lama
     boolean descending = ascending;
-    list_sort(sorted, post_compareNewer, descending);
+    list_sort(subgroddit->posts, post_compareNewer, descending);
 
-    return sorted;
+    return subgroddit->posts;
 }
 
-void subgroddit_printPosts(List *sortedPosts, char *mode) {
+// Helper
+void subgroddit_printPosts(List *sortedPosts) {
     if (sortedPosts == NULL || sortedPosts->length == 0) {
         printf("Belum ada postingan di Subgroddit ini.\n");
         return;
     }
-
-    boolean sortByHot = (mode != NULL && str_compare(mode, "HOT") == 0);
 
     int index = 1;
     Node *current = sortedPosts->first;
@@ -68,145 +47,83 @@ void subgroddit_printPosts(List *sortedPosts, char *mode) {
         snprintf(postId, sizeof(postId), "P%03d", p->id);
 
         User *author = user_getById(userList, p->author_id);
-        const char *authorName = author ? author->username : "Unknown";
 
-        if (sortByHot) {
-            printf("%d. [%s] %s (%d↑ / %d↓) - oleh %s\n", index, postId, p->title, p->upvotes, p->downvotes, authorName);
-        } else {
-            char ts[20];
-            timeStamp_toString(p->created_at, ts);
-            printf("%d. [%s] %s (%s) - oleh %s\n", index, postId, p->title, ts, authorName);
-        }
+        char ts[20];
+        timeStamp_toString(p->created_at, ts);
 
+        printf(BOLD "%02d. [%d] %s\n" RESET, index, p->id, p->title);
+        printf(GREY "    by %s | Created at %s | ↑ %d ↓ %d\n" RESET, author->username, ts, p->upvotes, p->downvotes);
         index++;
         current = current->next;
     }
 }
 
-boolean validateViewArgs(char *name, char *mode, char *order) {
+Subgroddit *validateViewArgs(char *name, char *mode, char *order) {
     if (str_compare(mode, "HOT") != 0 && str_compare(mode, "NEW") != 0) {
-        printf("Mode %s tidak dikenali!\nGunakan HOT atau NEW sebagai mode yang valid.\n", mode);
-        return false;
+        printf(RED "Mode %s tidak dikenali!\nGunakan HOT atau NEW sebagai mode yang valid.\n" RESET, mode);
+        return NULL;
     }
 
     if (str_compare(order, "INCR") != 0 && str_compare(order, "DECR") != 0) {
-        printf("Order %s tidak dikenali!\nGunakan INCR atau DECR sebagai mode yang valid.\n", order);
-        return false;
+        printf(RED "Order %s tidak dikenali!\nGunakan INCR atau DECR sebagai mode yang valid.\n" RESET, order);
+        return NULL;
     }
 
-    Subgroddit *hit = subgroddit_getByName(subgrodditList, name);
+    Subgroddit *hit = subgroddit_getByName(name);
     if (hit == NULL) {
-        printf("Subgroddit %s belum ditemukan!\nGunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n", name);
-        return false;
+        printf(RED "Subgroddit %s tidak ditemukan!\nGunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" RESET, name);
+        return NULL;
     }
 
-    return true;
+    return hit;
 }
 
-void subgroddit_view(Subgroddit **subgrodditList, char *name, char *mode, char *order) {
+void subgroddit_handleView(char *name, char *mode, char *order) {
     if (name == NULL || mode == NULL || order == NULL) return;
 
-    Subgroddit *target = subgroddit_getByName(subgrodditList, name);
-    if (target == NULL) {
-        printf("Subgroddit %s belum ditemukan!\n", name);
-        printf("Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n");
-        return;
-    }
+    Subgroddit *target = validateViewArgs(name, mode, order);
+    if (target == NULL) return;
 
     boolean sortByHot = (str_compare(mode, "HOT") == 0);
+    boolean orderIncr = (str_compare(order, "INCR") == 0);
 
-    boolean orderIncr;
-    if (str_compare(order, "INCR") == 0) {
-        orderIncr = true;
-    } else if (str_compare(order, "DECR") == 0) {
-        orderIncr = false;
+    List *sortedPosts = NULL;
+    if (sortByHot) {
+        sortedPosts = subgroddit_sortPostsByHot(target, orderIncr);
     } else {
-        printf("Order %s tidak dikenali!\n", order);
-        printf("Gunakan INCR atau DECR sebagai mode yang valid.\n");
-        return;
+        sortedPosts = subgroddit_sortPostsByNew(target, orderIncr);
     }
 
-    List *sortedPosts = sortByHot ? subgroddit_sortPostsByHot(target, orderIncr) : subgroddit_sortPostsByNew(target, orderIncr);
-    if (sortedPosts == NULL) {
-        printf("Terjadi kesalahan saat memproses Subgroddit.\n");
-        return;
-    }
-
-    const char *separator = "═════════════════════════════════════════";
     const char *icon = sortByHot ? "🔥" : "🕓";
     const char *orderSymbol = orderIncr ? "↑" : "↓";
 
-    printf("%s\n", separator);
-    printf("%s  Subgroddit: %s (sorted by %s %s)\n", icon, target->name, mode, orderSymbol);
-    printf("%s\n", separator);
+    ui_printSeparatorHalf();
+    printf("Subgroddit: %s | Sorted %s %s %s\n", target->name, mode, icon, orderSymbol);
+    ui_printSeparatorHalf();
 
-    subgroddit_printPosts(sortedPosts, mode);
+    subgroddit_printPosts(sortedPosts);
 
-    printf("%s\n\n", separator);
-    printf("Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
-
-    list_delete(sortedPosts);
+    if (sortedPosts != NULL) printf(MAGENTA "\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n" RESET);
 }
 
-void createSubgrodditByName(char *name) {
-    if (isSubgrodditFull(subgrodditList)) {
-        printf("Mohon maaf, database Subgroddit sudah penuh\n");
+void subgroddit_handleCreate(char *name) {
+    if (subgroddit_isFull(subgrodditList)) {
+        printf(RED "Mohon maaf, database Subgroddit sudah penuh\n" RESET);
         return;
     }
 
     if (str_length(name) < 3 || name[0] != 'r' || name[1] != '/') {
-        printf("Nama Subgroddit harus diawali dengan \"r/\"!\n");
+        printf(RED "Nama Subgroddit harus diawali dengan \"r/\"!\n" RESET);
         return;
     }
 
-    if (!subgroddit_nameAvailable(subgrodditList, name)) {
-        printf("Subgroddit %s sudah ada!\nGunakan nama lain untuk Subgroddit baru\n", name);
+    if (!subgroddit_nameAvailable(name)) {
+        printf(RED "Subgroddit %s sudah ada!\nGunakan nama lain untuk Subgroddit baru\n" RESET, name);
         return;
     }
 
-    int id = availableIdSubgroddit(subgrodditList);
-    subgroddit_create(subgrodditList, id, name);
-    printf("Subgroddit %s berhasil dibuat!\n", name);
-    printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
-}
-
-/* ------------ Public handlers ------------ */
-
-void handleCreateSubgroddit(char *command) {
-    if (command == NULL) return;
-
-    if (loggedInUser == NULL) {
-        printf("Kamu harus login terlebih dahulu untuk membuat Subgroddit!\n");
-        return;
-    }
-
-    char name[MAX_INPUT] = {0};
-    cli_getKata(command, 1, name);
-    createSubgrodditByName(name);
-}
-
-void handleViewSubgroddit(char *command) {
-    if (command == NULL) return;
-
-    if (loggedInUser == NULL) {
-        printf("Kamu harus login terlebih dahulu untuk membuat Subgroddit!\n");
-        return;
-    }
-
-    char name[MAX_INPUT] = {0};
-    char mode[MAX_INPUT] = {0};
-    char order[MAX_INPUT] = {0};
-    cli_getKata(command, 1, name);
-    cli_getKata(command, 2, mode);
-    cli_getKata(command, 3, order);
-
-    if (name[0] == '\0' || mode[0] == '\0' || order[0] == '\0') {
-        printf("Format VIEW_SUBGRODDIT tidak valid!\n");
-        printf("Gunakan: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
-        return;
-    }
-
-    if (!validateViewArgs(name, mode, order)) return;
-
-    subgroddit_view(subgrodditList, name, mode, order);
+    int id = availableIdSubgroddit();
+    subgroddit_create(id, name);
+    printf(GREEN "Subgroddit %s berhasil dibuat!\n", name);
+    printf("Gunakan perintah POST untuk membuat postingan di Subgroddit ini.\n" RESET);
 }

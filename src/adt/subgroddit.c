@@ -5,7 +5,7 @@
 
 Subgroddit *subgrodditList[MAX_SUB_ID] = { NULL };
 
-Subgroddit *subgroddit_create(Subgroddit **subgrodditList, int id, char *name) {
+Subgroddit *subgroddit_create(int id, char *name) {
     if (id < 0 || id >= MAX_SUB_ID || name == NULL) {
         return NULL;
     }
@@ -26,7 +26,19 @@ Subgroddit *subgroddit_create(Subgroddit **subgrodditList, int id, char *name) {
     return newSubgroddit;
 }
 
-boolean subgroddit_nameAvailable(Subgroddit **subgrodditList, char *name) {
+boolean subgroddit_isFull() {
+    return subgrodditList[MAX_SUB_ID - 1] != NULL;
+}
+
+int subgroddit_availableId() {
+    int i = 1;
+    while (i < MAX_SUB_ID && subgrodditList[i] != NULL) {
+        i++;
+    }
+    return i;
+}
+
+boolean subgroddit_nameAvailable(char *name) {
     for (int i = 0; i < MAX_SUB_ID; i++) {
         if (subgrodditList[i] != NULL && str_compare(subgrodditList[i]->name, name) == 0) {
             return false;
@@ -35,7 +47,7 @@ boolean subgroddit_nameAvailable(Subgroddit **subgrodditList, char *name) {
     return true;
 }
 
-Subgroddit *subgroddit_getByName(Subgroddit **subgrodditList, char *name) {
+Subgroddit *subgroddit_getByName(char *name) {
     for (int i = 0; i < MAX_SUB_ID; i++) {
         if (subgrodditList[i] != NULL && str_compare(subgrodditList[i]->name, name) == 0) {
             return subgrodditList[i];
@@ -44,7 +56,7 @@ Subgroddit *subgroddit_getByName(Subgroddit **subgrodditList, char *name) {
     return NULL;
 }
 
-Subgroddit *subgroddit_getById(Subgroddit **subgrodditList, int id) {
+Subgroddit *subgroddit_getById(int id) {
     if (id >= 0 && id < MAX_SUB_ID) {
         return subgrodditList[id];
     }
