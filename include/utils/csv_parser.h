@@ -22,8 +22,8 @@ void parseCommentCSV(const char *filename);
 
 void parseVotingCSV(const char *filename);
 
-void parseSocialCSV(const char *filename, Social *social);
+void parseSocialCSV(const char *filename);
 
-void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]);
+void parseSubgrodditCSV(const char *filename);
 
 #endif

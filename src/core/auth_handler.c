@@ -160,11 +160,11 @@ void auth_handleProfile(char *username) {
     List *userPosts = post_filterByUserId(viewedUser->id);
     list_sort(userPosts, post_compareNewer, true);
 
-    int followers = social_getFollowers(&listSocial, viewedUser->id)->length;
-    int following = social_getFollowing(&listSocial, viewedUser->id)->length;
+    int followers = social_getFollowers(viewedUser->id)->length;
+    int following = social_getFollowing(viewedUser->id)->length;
 
     boolean isSelf = (str_compare(loggedInUser->username, viewedUser->username) == 0);
-    boolean isFollowing = social_following(&listSocial, loggedInUser->id, viewedUser->id);
+    boolean isFollowing = social_following(loggedInUser->id, viewedUser->id);
 
     printf("=== Profil %s ===\n", viewedUser->username);
     printf("ID: %d\n", viewedUser->id);

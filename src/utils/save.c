@@ -134,7 +134,7 @@ static void saveSocialCSV(const char *folderName) {
     fprintf(fsocial, "user_id,following_id\n");
     for (int i = 0; i < MAX_ID; i++) {
         for (int j = 0; j < MAX_ID; j++) {
-            if (listSocial.matrix[i][j]) {
+            if (socialList.matrix[i][j]) {
                 fprintf(fsocial, "USER%03d,USER%03d\n", i, j);
             }
         }

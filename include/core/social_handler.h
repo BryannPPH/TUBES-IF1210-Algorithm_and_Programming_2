@@ -1,14 +1,12 @@
-#ifndef SOCIAL_COMMANDS_H
-#define SOCIAL_COMMANDS_H
+#ifndef SOCIAL_HANDLER_H
+#define SOCIAL_HANDLER_H
 
-#include <stdio.h>
+void social_handleFollow(char *username);
 
-void followUser(int targetID);
+void social_handleUnfollow(char *username);
 
-void unfollowUser(int targetID);
+void social_handleViewFollowers(char *username);
 
-void viewFollowers(int userID);
-
-void viewFollowing(int userID);
+void social_handleViewFollowing(char *username);
 
 #endif

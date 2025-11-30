@@ -30,7 +30,7 @@ void processCommand(char *args, int argsCount) {
             printf("Apakah maksudmu '%sLOGIN%s'?\n", YELLOW, RESET);
             return;
         }
-        auth_handleLogin(userList);
+        auth_handleLogin();
     }
 
     else if ((str_compare(mainCommand, "LOGOUT") == 0)) {
@@ -48,7 +48,7 @@ void processCommand(char *args, int argsCount) {
             printf("Apakah maksudmu '%sREGISTER%s'?\n", YELLOW, RESET);
             return;
         }
-        auth_handleRegister(userList);
+        auth_handleRegister();
     }
 
     else if ((str_compare(mainCommand, "PROFILE") == 0)) {
@@ -70,7 +70,7 @@ void processCommand(char *args, int argsCount) {
         char username[USERNAME_MAX_LENGTH];
         cli_getKata(args, 1, username);
 
-        auth_handleProfile(userList, username);
+        auth_handleProfile(username);
     }
 
     // POST COMMANDS
@@ -197,6 +197,14 @@ void processCommand(char *args, int argsCount) {
 
     // COMMENT AND REPLY COMMANDS
     // --------------------------------------------------
+
+    else if ((str_compare(mainCommand, "COMMENT") == 0)){
+        handleComment(args, argsCount);
+    }
+
+    else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
+        handleDeleteComment(args, argsCount);
+    }
 
     // VOTING COMMANDS
     // --------------------------------------------------
@@ -379,16 +387,95 @@ void processCommand(char *args, int argsCount) {
         command_undoVoteComment(post_id, comment_id);
     }
 
+    // SOCIAL COMMANDS
+    // --------------------------------------------------
+
+    else if ((str_compare(mainCommand, "FOLLOW") == 0)) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sFOLLOW <username>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char username[USERNAME_MAX_LENGTH];
+        cli_getKata(args, 1, username);
+        social_handleFollow(username);
+    }
+
+    else if ((str_compare(mainCommand, "UNFOLLOW") == 0)) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sUNFOLLOW <username>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sUNFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char username[USERNAME_MAX_LENGTH];
+        cli_getKata(args, 1, username);
+        social_handleUnfollow(username);
+    }
+
+    else if ((str_compare(mainCommand, "FOLLOWERS") == 0)) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sFOLLOWERS <username>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sFOLLOWERS %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char username[USERNAME_MAX_LENGTH];
+        cli_getKata(args, 1, username);
+        social_handleViewFollowers(username);
+    }
+
+    else if ((str_compare(mainCommand, "FOLLOWING") == 0)) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sFOLLOWING <username>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sFOLLOWING %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char username[USERNAME_MAX_LENGTH];
+        cli_getKata(args, 1, username);
+        social_handleViewFollowing(username);
+    }
+
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
         saveDataHandler();
-    }
-
-    else if ((str_compare(mainCommand, "COMMENT") == 0)){
-        handleComment(args, argsCount);
-    }
-
-    else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
-        handleDeleteComment(args, argsCount);
     }
     
     else {
@@ -405,7 +492,7 @@ void initializeData(const char *folderName)
 
     char pathSubgroddit[256];
     snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
-    parseSubgrodditCSV(pathSubgroddit, subgrodditList);
+    parseSubgrodditCSV(pathSubgroddit);
 
     char pathPost[256];
     snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
@@ -421,7 +508,7 @@ void initializeData(const char *folderName)
 
     char pathSocial[256];
     snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
-    parseSocialCSV(pathSocial, &listSocial);
+    parseSocialCSV(pathSocial);
 
     isParsingData = false;
 }
@@ -557,7 +644,7 @@ void printData()
     {
         for (int j = 0; j < MAX_ID; j++)
         {
-            if (listSocial.matrix[i][j])
+            if (socialList.matrix[i][j])
             {
                 printf("User ID %d follows User ID %d\n", i, j);
             }
@@ -570,7 +657,7 @@ void printData()
     {
         for (int j = i + 1; j < MAX_ID; j++)
         {
-            if (listSocial.matrix[i][j] && listSocial.matrix[j][i])
+            if (socialList.matrix[i][j] && socialList.matrix[j][i])
             {
                 printf("User ID %d and User ID %d are mutual followers\n", i, j);
             }

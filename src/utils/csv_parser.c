@@ -251,7 +251,7 @@ void parseVotingCSV(const char *filename) {
     }
 }
 
-void parseSocialCSV(const char *filename, Social *social) {
+void parseSocialCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 
@@ -275,12 +275,12 @@ void parseSocialCSV(const char *filename, Social *social) {
             following_id = following_id * 10 + (following_id_buf[i] - '0');
 
         // Tambahkan hubungan sosial
-        social_follow(social, user_id, following_id);
+        social_follow(user_id, following_id);
         kata_start();
     }
 }
 
-void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]) {
+void parseSubgrodditCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 
