@@ -200,7 +200,7 @@ void command_upVotePost(int post_id)
     }
     else if (udahPernahVote->type == UPVOTE)
     {
-        printf("ANDA SUDAH MEMBERIKAN UPVOTE PADA POST [P%03D].\n", post_id);
+        printf("ANDA SUDAH MEMBERIKAN UPVOTE PADA POST [P%03d].\n", post_id);
     }
     else
     {
@@ -238,7 +238,7 @@ void command_downVotePost(int post_id)
     }
     else if (udahPernahVote->type == DOWNVOTE)
     {
-        printf("ANDA SUDAH MEMBERIKAN DOWNVOTE PADA POST [P%03D].\n", post_id);
+        printf("ANDA SUDAH MEMBERIKAN DOWNVOTE PADA POST [P%03d].\n", post_id);
     }
     else
     {
