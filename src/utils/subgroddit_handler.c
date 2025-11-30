@@ -1,4 +1,5 @@
 #include "subgroddit_handler.h"
+#include "auth.h"
 
 boolean isSubgrodditFull(Subgroddit **subgrodditList) {
     return subgrodditList[MAX_SUB_ID - 1] != NULL;
@@ -171,6 +172,12 @@ void createSubgrodditByName(char *name) {
 
 void handleCreateSubgroddit(char *command) {
     if (command == NULL) return;
+
+    if (loggedInUser == NULL) {
+        printf("Kamu harus login terlebih dahulu untuk membuat Subgroddit!\n");
+        return;
+    }
+
     char name[MAX_COMMAND] = {0};
     getWord(command, 1, name);
     createSubgrodditByName(name);
@@ -178,6 +185,11 @@ void handleCreateSubgroddit(char *command) {
 
 void handleViewSubgroddit(char *command) {
     if (command == NULL) return;
+
+    if (loggedInUser == NULL) {
+        printf("Kamu harus login terlebih dahulu untuk membuat Subgroddit!\n");
+        return;
+    }
 
     char name[MAX_COMMAND] = {0};
     char mode[MAX_COMMAND] = {0};
