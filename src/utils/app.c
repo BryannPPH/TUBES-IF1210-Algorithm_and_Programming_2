@@ -9,16 +9,13 @@
 #include "subgroddit_handler.h"
 #include "auth.h"
 #include "save.h"
+#include "comment_handler.h"
 
 boolean run = true;
 
 boolean isParsingData = true;
 
-void processCommand(char *command, int commandLength) {
-    char mainCommand[MAX_COMMAND];
-    getWord(command, 0, mainCommand);
-  
-    if (str_compare(mainCommand, "q") == 0) {
+
 void processCommand(char *command, int commandLength) {
     char mainCommand[MAX_COMMAND];
     getWord(command, 0, mainCommand);
@@ -115,7 +112,15 @@ void processCommand(char *command, int commandLength) {
     
     else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
         saveDataHandler();
-    }  
+    }
+
+    else if ((str_compare(mainCommand, "COMMENT") == 0)){
+        handleComment(command, commandLength);
+    }
+
+    else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
+        handleDeleteComment(command, commandLength);
+    }
     
     else {
         printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);

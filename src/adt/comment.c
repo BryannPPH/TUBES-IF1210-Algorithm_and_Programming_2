@@ -26,14 +26,31 @@ Comment *comment_create(int id, int post_id, int author_id, int parent_comment_i
 }
 
 void comment_delete(Comment *comment) {
+    if (comment == NULL) return;
+
     // Cascading delete replies
-    Node *current = comment->replies->first;
+    Node *current = comment->replies ? comment->replies->first : NULL;
     while (current != NULL) {
         Comment *reply = (Comment *)current->data;
-        comment_delete(reply);
         current = current->next;
+        comment_delete(reply);
     }
-    list_delete(comment->replies);
+
+    if (comment->replies != NULL) {
+        list_delete(comment->replies);
+    }
+
+    Node *voteCurrent = comment->votes ? comment->votes->first : NULL;
+    while (voteCurrent != NULL) {
+        Vote *vote = (Vote *)voteCurrent->data;
+        voteCurrent = voteCurrent->next;
+        vote_delete(vote);
+    }
+
+    if (comment->votes != NULL) {
+        list_delete(comment->votes);
+    }
+
     free(comment);
 }
 
