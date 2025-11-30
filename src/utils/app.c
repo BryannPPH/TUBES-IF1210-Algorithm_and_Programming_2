@@ -264,131 +264,105 @@ void processCommand(char *args, int argsCount) {
     // --------------------------------------------------
 
     else if (str_compare(mainCommand, "UPVOTE_POST") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
         if (argsCount != 2) {
-            printf(RED "Format: UPVOTE_POST <post_id>\n" RESET);
-            printf("Contoh: UPVOTE_POST P001\n");
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sUPVOTE_POST <post_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sUPVOTE_POST %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
             return;
         }
 
         char postIdStr[10];
         cli_getKata(args, 1, postIdStr);
 
-        // Parse P001 -> 1
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
-            post_id = atoi(&postIdStr[1]);
-        }
-        else {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        command_upVotePost(post_id);
+        vote_handleVotePost(postIdStr, UPVOTE);
     }
 
-    else if (str_compare(mainCommand, "DOWNVOTE_POST") == 0)
-    {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
+    else if (str_compare(mainCommand, "DOWNVOTE_POST") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sDOWNVOTE_POST <post_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
 
-        if (argsCount != 2)
-        {
-            printf(RED "Format: DOWNVOTE_POST <post_id>\n" RESET);
-            printf("Contoh: DOWNVOTE_POST P001\n");
+                printf("Apakah maksudmu '%sDOWNVOTE_POST %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
             return;
         }
 
         char postIdStr[10];
         cli_getKata(args, 1, postIdStr);
 
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
-            post_id = atoi(&postIdStr[1]);
-        }
-
-        else {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        command_downVotePost(post_id);
+        vote_handleVotePost(postIdStr, DOWNVOTE);
     }
 
     else if (str_compare(mainCommand, "UNDO_VOTE_POST") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
         if (argsCount != 2) {
-            printf(RED "Format: UNDO_VOTE_POST <post_id>\n" RESET);
-            printf("Contoh: UNDO_VOTE_POST P001\n");
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sUNDO_VOTE_POST <post_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sUNDO_VOTE_POST %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
             return;
         }
 
         char postIdStr[10];
         cli_getKata(args, 1, postIdStr);
 
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
-            post_id = atoi(&postIdStr[1]);
-        } else {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        command_undoVotePost(post_id);
+        vote_handleUndoVotePost(postIdStr);
     }
 
     else if (str_compare(mainCommand, "UPVOTE_COMMENT") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
-        if (argsCount != 3) {
-            printf(RED "Format: UPVOTE_COMMENT <post_id> <comment_id>\n" RESET);
-            printf("Contoh: UPVOTE_COMMENT P001 3\n");
-            return;
-        }
-
         char postIdStr[10];
         char commentIdStr[10];
         cli_getKata(args, 1, postIdStr);
         cli_getKata(args, 2, commentIdStr);
 
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
-            post_id = atoi(&postIdStr[1]);
-        }
-        else
-        {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        int comment_id = atoi(commentIdStr);
-
-        command_upVoteComment(post_id, comment_id);
+        vote_handleVoteComment(postIdStr, commentIdStr, UPVOTE);
     }
 
     else if (str_compare(mainCommand, "DOWNVOTE_COMMENT") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
         if (argsCount != 3) {
-            printf(RED "Format: DOWNVOTE_COMMENT <post_id> <comment_id>\n" RESET);
-            printf("Contoh: DOWNVOTE_COMMENT P001 3\n");
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sDOWNVOTE_COMMENT <post_id> <comment_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else if (argsCount == 2) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sDOWNVOTE_COMMENT %s <comment_id>%s'?\n", YELLOW, tempUsername, RESET);
+            }
+
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sDOWNVOTE_COMMENT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
             return;
         }
 
@@ -397,27 +371,31 @@ void processCommand(char *args, int argsCount) {
         cli_getKata(args, 1, postIdStr);
         cli_getKata(args, 2, commentIdStr);
 
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
-            post_id = atoi(&postIdStr[1]);
-        } else {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        int comment_id = atoi(commentIdStr);
-        command_downVoteComment(post_id, comment_id);
+        vote_handleVoteComment(postIdStr, commentIdStr, DOWNVOTE);
     }
 
     else if (str_compare(mainCommand, "UNDO_VOTE_COMMENT") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
         if (argsCount != 3) {
-            printf(RED "Format: UNDO_VOTE_COMMENT <post_id> <comment_id>\n" RESET);
-            printf("Contoh: UNDO_VOTE_COMMENT P001 3\n");
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sUNDO_VOTE_COMMENT <post_id> <comment_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else if (argsCount == 2) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sUNDO_VOTE_COMMENT %s <comment_id>%s'?\n", YELLOW, tempUsername, RESET);
+            }
+
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sUNDO_VOTE_COMMENT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
             return;
         }
 
@@ -426,19 +404,7 @@ void processCommand(char *args, int argsCount) {
         cli_getKata(args, 1, postIdStr);
         cli_getKata(args, 2, commentIdStr);
 
-        int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
-            post_id = atoi(&postIdStr[1]);
-        }
-        
-        else {
-            printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
-            return;
-        }
-
-        int comment_id = atoi(commentIdStr);
-
-        command_undoVoteComment(post_id, comment_id);
+        vote_handleUndoVoteComment(postIdStr, commentIdStr);
     }
 
     // SOCIAL COMMANDS

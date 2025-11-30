@@ -1,5 +1,5 @@
-#ifndef AUTH_H
-#define AUTH_H
+#ifndef AUTH_HANDLER_H
+#define AUTH_HANDLER_H
 
 #include "user.h"
 

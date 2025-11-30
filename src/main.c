@@ -3,7 +3,6 @@
 #include "app.h"
 
 int main(int argc, char *argv[]) {
-    sv = sistem_voting_create();
     if (argc < 2) {
         initializeData("data/file1");
     } else {

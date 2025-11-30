@@ -1,403 +1,257 @@
 #include "vote_handler.h"
 
-SistemVoting *sv = NULL;
-SistemVoting *sistem_voting_create()
-{
-    SistemVoting *sv = (SistemVoting *)malloc(sizeof(SistemVoting));
-    if (sv == NULL)
-    {
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "auth_handler.h"
+#include "post.h"
+#include "comment.h"
+#include "boolean.h"
+#include "linked_list.h"
+
+static boolean parsePostId(const char *token, int *postId) {
+    if (token == NULL || token[0] == '\0') {
+        return false;
+    }
+
+    if (token[0] != 'P' && token[0] != 'p') {
+        return false;
+    }
+
+    int value = 0;
+    boolean hasDigit = false;
+    for (int i = 1; token[i] != '\0'; i++) {
+        if (!isdigit((unsigned char)token[i])) {
+            return false;
+        }
+        value = value * 10 + (token[i] - '0');
+        hasDigit = true;
+    }
+
+    if (!hasDigit) {
+        return false;
+    }
+
+    *postId = value;
+    return true;
+}
+
+static boolean parseCommentId(const char *token, int *commentId) {
+    if (token == NULL || token[0] == '\0') {
+        return false;
+    }
+
+    boolean hasDigit = false;
+    for (int i = 0; token[i] != '\0'; i++) {
+        if (!isdigit((unsigned char)token[i])) {
+            return false;
+        }
+        hasDigit = true;
+    }
+
+    if (!hasDigit) {
+        return false;
+    }
+
+    *commentId = atoi(token);
+    return true;
+}
+
+static Vote *findVote(List *voteList, int userId) {
+    if (voteList == NULL) {
         return NULL;
     }
-    sv->votes = list_create();
-    return sv;
+
+    Vote temp;
+    temp.user_id = userId;
+    temp.target_id = 0;
+    temp.target = POST;
+    temp.type = UPVOTE;
+
+    return (Vote *)list_find(voteList, &temp, vote_cmpById);
 }
 
-void sistem_voting_delete()
-{
-    if (sv == NULL)
+void vote_handleVotePost(char *postIdToken, VoteType type) {
+    if (loggedInUser == NULL) {
+        printf("Anda harus login terlebih dahulu!\n");
         return;
-
-    Node *current = sv->votes->first; // ambil vote yang pertama
-    while (current != NULL)
-    {
-        Vote *vote = (Vote *)current->data; // ambil isi dari vote pertama
-        vote_delete(vote);                  // delete
-        current = current->next;            // lanjut ke vote berikutnya
     }
-    list_delete(sv->votes);
-    free(sv);
-}
 
-Vote *getVote(int target_id, VoteTarget target)
-{
-    Node *current = sv->votes->first;
+    int postId = -1;
+    if (!parsePostId(postIdToken, &postId)) {
+        printf("Format ID post salah! Harus diawali dengan 'P'.\n");
+        return;
+    }
 
-    while (current != NULL)
-    {
-        Vote *v = (Vote *)current->data;
-        if (v->user_id == loggedInUser->id && v->target_id == target_id && v->target == target)
-        {
-            return v;
+    Post *post = post_getById(postId);
+    if (post == NULL) {
+        printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", postId);
+        return;
+    }
+
+    if (loggedInUser->id == post->author_id) {
+        printf("Anda tidak dapat memberikan vote pada post milik sendiri.\n");
+        return;
+    }
+
+    Vote *existing = findVote(post->votes, loggedInUser->id);
+
+    if (existing == NULL) {
+        post_addVote(post, loggedInUser->id, type);
+        if (type == UPVOTE) {
+            printf("Berhasil UPVOTE pada post [P%03d].\n", postId);
+        } else {
+            printf("Berhasil DOWNVOTE pada post [P%03d].\n", postId);
         }
-        current = current->next;
+        return;
     }
 
-    return NULL;
-}
-boolean addVote(int target_id, VoteTarget target, VoteType type, int author_id)
-{
-    // di cek dulu udah pernah vote apa belum
-    Vote *udahAdaVote = getVote(target_id, target);
-    if (udahAdaVote != NULL)
-    {
-        return false; // kalo udah nanti return false
-    }
-
-    Vote *voteBaru = vote_create(loggedInUser->id, target_id, target, type);
-    if (voteBaru == NULL)
-    {
-        return false;
-    }
-    list_insertLast(sv->votes, voteBaru);
-
-    User *author = user_getById(userList, author_id);
-    if (author != NULL)
-    {
-        if (type == UPVOTE)
-        {
-            author->karma += 1;
+    if (existing->type == type) {
+        if (type == UPVOTE) {
+            printf("Anda sudah memberikan UPVOTE pada post [P%03d].\n", postId);
+        } else {
+            printf("Anda sudah memberikan DOWNVOTE pada post [P%03d].\n", postId);
         }
-        else
-        { // DOWNVOTE
-            author->karma -= 1;
+        return;
+    }
+
+    post_addVote(post, loggedInUser->id, type);
+    if (type == UPVOTE) {
+        printf("DOWNVOTE Anda pada post [P%03d] berhasil diubah menjadi UPVOTE.\n", postId);
+    } else {
+        printf("UPVOTE Anda pada post [P%03d] berhasil diubah menjadi DOWNVOTE.\n", postId);
+    }
+}
+
+void vote_handleUndoVotePost(char *postIdToken) {
+    if (loggedInUser == NULL) {
+        printf("Anda harus login terlebih dahulu!\n");
+        return;
+    }
+
+    int postId = -1;
+    if (!parsePostId(postIdToken, &postId)) {
+        printf("Format ID post salah! Harus diawali dengan 'P'.\n");
+        return;
+    }
+
+    Post *post = post_getById(postId);
+    if (post == NULL) {
+        printf("Post dengan ID [P%03d] tidak ditemukan!\n", postId);
+        return;
+    }
+
+    Vote *existing = findVote(post->votes, loggedInUser->id);
+    if (existing == NULL) {
+        printf("Anda belum memberikan vote pada post [P%03d].\n", postId);
+        return;
+    }
+
+    post_removeVote(post, loggedInUser->id);
+    printf("Vote Anda pada post [P%03d] berhasil dibatalkan!\n", postId);
+}
+
+void vote_handleVoteComment(char *postIdToken, char *commentIdToken, VoteType type) {
+    if (loggedInUser == NULL) {
+        printf("Anda harus login terlebih dahulu!\n");
+        return;
+    }
+
+    int postId = -1;
+    if (!parsePostId(postIdToken, &postId)) {
+        printf("Format ID post salah! Harus diawali dengan 'P'.\n");
+        return;
+    }
+
+    int commentId = -1;
+    if (!parseCommentId(commentIdToken, &commentId)) {
+        printf("ID komentar tidak valid.\n");
+        return;
+    }
+
+    Post *post = post_getById(postId);
+    if (post == NULL) {
+        printf("Post dengan ID [P%03d] tidak ditemukan!\n", postId);
+        return;
+    }
+
+    Comment *comment = comment_getFromPost(post, commentId);
+    if (comment == NULL) {
+        printf("Komentar #%d di post [P%03d] tidak ditemukan!\n", commentId, postId);
+        return;
+    }
+
+    if (loggedInUser->id == comment->author_id) {
+        printf("Anda tidak dapat memberikan vote pada komentar milik sendiri.\n");
+        return;
+    }
+
+    Vote *existing = findVote(comment->votes, loggedInUser->id);
+
+    if (existing == NULL) {
+        comment_addVote(comment, loggedInUser->id, type);
+        if (type == UPVOTE) {
+            printf("Anda berhasil memberikan UPVOTE pada komentar #%d di post [P%03d].\n", commentId, postId);
+        } else {
+            printf("Anda berhasil memberikan DOWNVOTE pada komentar #%d di post [P%03d].\n", commentId, postId);
         }
-    }
-    return true;
-}
-
-boolean ubahVote(int target_id, VoteTarget target,
-                 VoteType typeBaru, int author_id)
-{
-    Vote *vote = getVote(target_id, target);
-
-    if (vote == NULL)
-    {
-        return false; // kalo false berarti belum pernah vote
+        return;
     }
 
-    User *author = user_getById(userList, author_id); // akun yang bikin post/comment - nya
-    if (author != NULL)
-    {
-        if (vote->type == UPVOTE && typeBaru == DOWNVOTE)
-        {
-            author->karma -= 2;
+    if (existing->type == type) {
+        if (type == UPVOTE) {
+            printf("Anda sudah memberikan UPVOTE pada komentar #%d di post [P%03d].\n", commentId, postId);
+        } else {
+            printf("Anda sudah memberikan DOWNVOTE pada komentar #%d di post [P%03d].\n", commentId, postId);
         }
-        else if (vote->type == DOWNVOTE && typeBaru == UPVOTE)
-        {
-            author->karma += 2;
-        }
-    }
-
-    vote->type = typeBaru;
-    return true;
-}
-
-boolean removeVote(int target_id, VoteTarget target,
-                   int author_id)
-{
-    VoteKeys key = {loggedInUser->id, target_id, target};
-    int index = list_indexOf(sv->votes, &key, vote_cmpById);
-
-    if (index == IDX_UNDEF)
-    {
-        return false;
-    }
-
-    // Ambil vote sebelum dihapus untuk cek tipenya
-    Vote *vote = (Vote *)list_getAt(sv->votes, index);
-    VoteType removed_type = vote->type;
-
-    Vote *removed = (Vote *)list_removeAt(sv->votes, index); // hapus dari list
-
-    User *author = user_getById(userList, author_id); // kembalikan karma
-    if (author != NULL)
-    {
-        if (removed_type == UPVOTE)
-        {
-            author->karma -= 1;
-        }
-        else
-        {
-            author->karma += 1;
-        }
-    }
-
-    vote_delete(removed);
-
-    return true;
-}
-
-int countUpVotes(int target_id, VoteTarget target)
-{
-    int krk = 0;
-    Node *current = sv->votes->first;
-
-    while (current != NULL)
-    {
-        Vote *v = (Vote *)current->data;
-        if (v->target_id == target_id && v->target == target && v->type == UPVOTE)
-        {
-            krk++;
-        }
-        current = current->next; // pindah ke vote berikutnya
-    }
-
-    return krk; // mengembalikan total upvote
-}
-
-int countDownVotes(int target_id, VoteTarget target)
-{
-    int krk = 0; // variabel count
-    Node *current = sv->votes->first;
-
-    while (current != NULL)
-    {
-        Vote *v = (Vote *)current->data;
-        if (v->target_id == target_id && v->target == target && v->type == DOWNVOTE)
-        {
-            krk++; // count bertambah
-        }
-        current = current->next; // pindah ke vote berikutnya
-    }
-
-    return krk; // mengembalikan total upvote
-}
-
-void command_upVotePost(int post_id)
-{
-
-    Post *post = post_getById(post_id);
-
-    if (post == NULL)
-    {
-        printf("Post dengan ID [P%03d] tidak ditemukan!\n", post_id);
         return;
     }
 
-    if (loggedInUser->id == post->author_id)
-    {
-        printf("No no no, gabisa gitu dong! :3\n");
-        return;
-    }
-
-    Vote *udahPernahVote = getVote(post_id, POST);
-
-    if (udahPernahVote == NULL)
-    {
-        addVote(post_id, POST, UPVOTE, post->author_id);
-
-        post->upvotes++;
-        printf("BERHASIL UPVOTE PADA POST [P%03d]. \n", post_id);
-    }
-    else if (udahPernahVote->type == UPVOTE)
-    {
-        printf("ANDA SUDAH MEMBERIKAN UPVOTE PADA POST [P%03d].\n", post_id);
-    }
-    else
-    {
-        ubahVote(post_id, POST, UPVOTE, post->author_id);
-        post->upvotes++;
-        post->downvotes--;
-        printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIUBAH MENJADI UPVOTE.\n", post_id);
+    comment_addVote(comment, loggedInUser->id, type);
+    if (type == UPVOTE) {
+        printf("DOWNVOTE Anda pada komentar #%d di post [P%03d] berhasil diubah menjadi UPVOTE.\n", commentId, postId);
+    } else {
+        printf("UPVOTE Anda pada komentar #%d di post [P%03d] berhasil diubah menjadi DOWNVOTE.\n", commentId, postId);
     }
 }
 
-void command_downVotePost(int post_id)
-{
-
-    Post *post = post_getById(post_id);
-    if (post == NULL)
-    {
-        printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
+void vote_handleUndoVoteComment(char *postIdToken, char *commentIdToken) {
+    if (loggedInUser == NULL) {
+        printf("Anda harus login terlebih dahulu!\n");
         return;
     }
 
-    if (loggedInUser->id == post->author_id)
-    {
-        printf("No no no, gabisa gitu dong! :3\n");
+    int postId = -1;
+    if (!parsePostId(postIdToken, &postId)) {
+        printf("Format ID post salah! Harus diawali dengan 'P'.\n");
         return;
     }
 
-    Vote *udahPernahVote = getVote(post_id, POST);
-
-    if (udahPernahVote == NULL)
-    {
-        addVote(post_id, POST, DOWNVOTE, post->author_id);
-
-        post->downvotes++;
-        printf("BERHASIL DOWNVOTE PADA POST [P%03d]. \n", post_id);
-    }
-    else if (udahPernahVote->type == DOWNVOTE)
-    {
-        printf("ANDA SUDAH MEMBERIKAN DOWNVOTE PADA POST [P%03d].\n", post_id);
-    }
-    else
-    {
-        ubahVote(post_id, POST, DOWNVOTE, post->author_id);
-        post->upvotes--;
-        post->downvotes++;
-        printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIUBAH MENJADI DOWNVOTE.\n", post_id);
-    }
-}
-
-void command_undoVotePost(int post_id)
-{
-
-    Post *post = post_getById(post_id);
-    if (post == NULL)
-    {
-        printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
+    int commentId = -1;
+    if (!parseCommentId(commentIdToken, &commentId)) {
+        printf("ID komentar tidak valid.\n");
         return;
     }
 
-    Vote *udahPernahVote = getVote(post_id, POST);
-
-    if (udahPernahVote == NULL)
-    {
-        printf("ANDA BELUM MEMBERIKAN VOTE PADA POST [P%03d].\n", post_id);
+    Post *post = post_getById(postId);
+    if (post == NULL) {
+        printf("Post dengan ID [P%03d] tidak ditemukan!\n", postId);
         return;
     }
 
-    if (udahPernahVote->type == UPVOTE)
-    {
-        post->upvotes--;
-    }
-    else
-    {
-        post->downvotes--;
-    }
-
-    removeVote(post_id, POST, post->author_id);
-
-    printf("VOTE ANDA PADA POST [P%03d] BERHASIL DIBATALKAN! \n", post_id);
-}
-
-void command_upVoteComment(int post_id, int comment_id)
-{
-    Post *post = post_getById(post_id);
-    if (post == NULL)
-    {
-        printf("POST DENGAN ID [P%03d] tidak ditemukan!\n", post_id);
+    Comment *comment = comment_getFromPost(post, commentId);
+    if (comment == NULL) {
+        printf("Komentar #%d di post [P%03d] tidak ditemukan!\n", commentId, postId);
         return;
     }
 
-    Comment *comment = comment_getFromPost(post, comment_id);
-    if (comment == NULL)
-    {
-        printf("KOMENTAR #%d di POST [P%03d] tidak ditemukan!\n", comment_id, post_id);
-    }
-
-    if (loggedInUser->id == comment->author_id)
-    {
-        printf("NO NO NO, gabisa gitu dong :3\n");
+    Vote *existing = findVote(comment->votes, loggedInUser->id);
+    if (existing == NULL) {
+        printf("Anda belum memberikan vote pada komentar #%d di post [P%03d].\n", commentId, postId);
         return;
     }
 
-    Vote *udahPernahVote = getVote(comment_id, COMMENT);
-
-    if (udahPernahVote == NULL)
-    {
-        addVote(comment_id, COMMENT, UPVOTE, comment->author_id);
-
-        comment->upvotes++;
-        printf("ANDA BERHASIL MEMBERIKAN UPVOTE PADA KOMENTAR #%d di post [P%03d]. \n", comment_id, post_id);
-    }
-    else if (udahPernahVote->type == UPVOTE)
-    {
-        printf("ANDA SUDAH MEMBERIKAN UPVOTE PADA KOMENTAR #%d di post [P%03d].\n", comment_id, post_id);
-    }
-    else
-    {
-        ubahVote(comment_id, COMMENT, UPVOTE, comment->author_id);
-
-        comment->upvotes++;
-        comment->downvotes--;
-
-        printf("VOTE ANDA PADA KOMENTAR #%d DI POST [P%03d] BERHASIL DIUBAH!.\n", comment_id, post_id);
-    }
-}
-
-void command_downVoteComment(int post_id, int comment_id)
-{
-    Post *post = post_getById(post_id);
-    if (post == NULL)
-    {
-        printf("POST DENGAN ID [P%03d] tidak ditemukan!.\n", post_id);
-        return;
-    }
-    Comment *comment = comment_getFromPost(post, comment_id); // mencari komen yang sesuai
-    if (comment == NULL)
-    {
-        printf("COMMENT DI POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
-        return;
-    }
-
-    Vote *udahPernahVote = getVote(comment_id, COMMENT);
-
-    if (udahPernahVote == NULL)
-    {
-        addVote(comment_id, COMMENT, DOWNVOTE, comment->author_id);
-
-        comment->downvotes++;
-        printf("ANDA BERHASIL MEMBERIKAN DOWNVOTE PADA KOMENTAR #%d DI POST [P%03d]. \n", comment_id, post_id);
-    }
-    else if (udahPernahVote->type == DOWNVOTE)
-    {
-        printf("ANDA SUDAH MEMBERIKAN DOWNVOTE PADA KOMENTAR #%d DI POST [P%03d].\n", comment_id, post_id);
-    }
-    else
-    {
-        ubahVote(comment_id, COMMENT, DOWNVOTE, comment->author_id);
-
-        comment->upvotes--;
-        comment->downvotes++;
-
-        printf("VOTE ANDA PADA KOMENTAR #%d DI POST [P%03d] BERHASIL DIUBAH!.\n", comment_id, post_id);
-    }
-}
-
-void command_undoVoteComment(int post_id, int comment_id)
-{
-    Post *post = post_getById(post_id);
-    if (post == NULL)
-    {
-        printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
-        return;
-    }
-    Comment *comment = comment_getFromPost(post, comment_id);
-    if (comment == NULL)
-    {
-        printf("KOMENTAR #%d TIDAK DITEMUKAN DI POST [P%03d].\n", comment_id, post_id);
-        return;
-    }
-
-    Vote *udahPernahVote = getVote(loggedInUser->id, COMMENT);
-
-    if (udahPernahVote == NULL)
-    {
-        printf("ANDA BELUM MEMBERIKAN VOTE PADA KOMENTAR #%d di post [P%03d].\n", comment_id, post_id);
-        return;
-    }
-
-    if (udahPernahVote->type == UPVOTE)
-    {
-        comment->upvotes--;
-    }
-    else
-    {
-        comment->downvotes--;
-    }
-    removeVote(comment_id, COMMENT, comment->author_id);
-
-    printf("COMMENT DENGAN ID %03d DI POST [P%03d] BERHASIL DIBATALKAN! \n", comment_id, post_id);
+    comment_removeVote(comment, loggedInUser->id);
+    printf("Vote Anda pada komentar #%d di post [P%03d] berhasil dibatalkan!\n", commentId, postId);
 }
