@@ -15,6 +15,7 @@ boolean run = true;
 
 boolean isParsingData = true;
 
+
 void processCommand(char *command, int commandLength) {
     char mainCommand[MAX_COMMAND];
     getWord(command, 0, mainCommand);
