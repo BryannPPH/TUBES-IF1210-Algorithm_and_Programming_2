@@ -1,19 +1,19 @@
 #ifndef COMMENT_HANDLER_H
 #define COMMENT_HANDLER_H
 
-#include <stdio.h>
-#include <stdlib.h>
 
-#include "auth_handler.h"
-#include "cli_parser.h"
-#include "comment.h"
-#include "post.h"
-#include "string_utils.h"
-#include "time_stamp.h"
+/**
+ * @brief Handle command COMMENT <POST ID> <PARENT COMMENT ID>
+ * @param postID ID post target dalam format string (mis. "P001").
+ * @param parentCommentID ID komentar induk atau "-1" untuk komentar baru.
+ */
+void comment_handleCreate(char *postID, char *parentCommentID);
 
-
-void handleComment(char *command, int commandLength);
-
-void handleDeleteComment(char *command, int commandLength);
+/**
+ * @brief Handle command DELETE_COMMENT <POST ID> <COMMENT ID>
+ * @param postID ID post tempat komentar berada.
+ * @param commentID ID komentar yang ingin dihapus.
+ */
+void comment_handleDelete(char *postID, char *commentID);
 
 #endif

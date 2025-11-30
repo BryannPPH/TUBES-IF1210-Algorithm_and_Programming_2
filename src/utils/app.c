@@ -199,11 +199,65 @@ void processCommand(char *args, int argsCount) {
     // --------------------------------------------------
 
     else if ((str_compare(mainCommand, "COMMENT") == 0)){
-        handleComment(args, argsCount);
+        if (argsCount != 3) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sCOMMENT <post_id> <parent_comment_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else if (argsCount == 2) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sCOMMENT %s <parent_comment_id>%s'?\n", YELLOW, tempUsername, RESET);
+            }
+
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sCOMMENT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char postID[10];
+        char parentCommentID[10];
+        cli_getKata(args, 1, postID);
+        cli_getKata(args, 2, parentCommentID);
+        comment_handleCreate(postID, parentCommentID);
     }
 
     else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
-        handleDeleteComment(args, argsCount);
+        if (argsCount != 3) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sDELETE_COMMENT <post_id> <comment_id>%s'?\n", YELLOW, RESET);
+            }
+            
+            else if (argsCount == 2) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sDELETE_COMMENT %s <comment_id>%s'?\n", YELLOW, tempUsername, RESET);
+            }
+
+            else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempUsername[USERNAME_MAX_LENGTH];
+                cli_getKata(args, 1, tempUsername);
+
+                printf("Apakah maksudmu '%sDELETE_COMMENT %s%s'?\n", YELLOW, tempUsername, RESET);
+            }
+            return;
+        }
+        char postID[10];
+        char commentID[10];
+        cli_getKata(args, 1, postID);
+        cli_getKata(args, 2, commentID);
+        comment_handleDelete(postID, commentID);
     }
 
     // VOTING COMMANDS

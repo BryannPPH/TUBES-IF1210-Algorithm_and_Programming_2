@@ -1,10 +1,13 @@
 #include "comment.h"
 
 #include "user.h"
+#include "app.h"
 #include "string_utils.h"
 #include <stdio.h>
-#include "../utils/app.h"
+#include <stdlib.h>
 
+
+long long nextCommentID = 1;
 
 
 Comment *comment_create(int id, int post_id, int author_id, int parent_comment_id, TimeStamp created_at) {
@@ -13,6 +16,10 @@ Comment *comment_create(int id, int post_id, int author_id, int parent_comment_i
         fprintf(stderr, "Memory allocation failed for Comment\n");
         return NULL;
     }
+    if (nextCommentID <= id) {
+        nextCommentID = id + 1;
+    }
+
     c->id = id;
     c->post_id = post_id;
     c->author_id = author_id;
@@ -108,6 +115,44 @@ void comment_addToParent(Comment *comment, void *parent) {
             }
             list_insertFirst(parentPost->comments, comment);
         }
+    }
+}
+
+void comment_removeFromParent(Comment *comment) {
+    if (comment == NULL) return;
+
+    List *parentList;
+    if (comment->parent_comment_id == -1) {
+        Post *parentPost = (Post *)comment->parent;
+        if (parentPost == NULL) {
+            parentPost = post_getById(comment->post_id);
+        }
+        parentList = parentPost ? parentPost->comments : NULL;
+    } else {
+        Comment *parentComment = (Comment *)comment->parent;
+        if (parentComment == NULL) {
+            Post *post = post_getById(comment->post_id);
+            if (post != NULL) {
+                parentComment = comment_getFromPost(post, comment->parent_comment_id);
+            }
+        }
+        parentList = parentComment ? parentComment->replies : NULL;
+    }
+
+    Node *current = parentList->first;
+    while (current != NULL) {
+        if (current->data == comment) {
+            if (current->prev) current->prev->next = current->next;
+            else parentList->first = current->next;
+
+            if (current->next) current->next->prev = current->prev;
+            else parentList->last = current->prev;
+
+            node_delete(current);
+            parentList->length--;
+            return;
+        }
+        current = current->next;
     }
 }
 
