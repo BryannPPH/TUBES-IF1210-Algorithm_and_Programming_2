@@ -13,4 +13,16 @@
 #define WHITE  "\x1b[37m"
 #define UNDERLINE "\x1b[4m"
 
+/**
+ * Panduan pemilihan warna:
+ * - Pesan error: RED
+ * - Pesan peringatan: YELLOW
+ * - Pesan sukses: GREEN
+ * - Informasi umum: CYAN atau BLUE
+ * - Penekanan teks penting: BOLD atau UNDERLINE
+ * - Teks sekunder atau kurang penting: GREY
+ * - Petunjuk penggunaan atau tips: MAGENTA
+ * - Teks biasa: RESET atau WHITE
+ */
+
 #endif

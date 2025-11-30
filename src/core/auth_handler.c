@@ -50,7 +50,7 @@ boolean auth_validatePassword(char *password) {
 
 // MAIN FUNCTIONS
 
-void auth_handleRegister(User **userList) {
+void auth_handleRegister() {
     int id = 1;
     while (user_getById(userList, id) != NULL && id < MAX_USER_ID) id++;
     if (id == MAX_USER_ID) {
@@ -104,7 +104,7 @@ void auth_handleRegister(User **userList) {
     }
 }
 
-void auth_handleLogin(User **userList) {
+void auth_handleLogin() {
     if (loggedInUser != NULL) {
         printf("Anda sudah login sebagai %s, silakan logout terlebih dahulu.\n", loggedInUser->username);
         return;
@@ -142,7 +142,7 @@ void auth_handleLogout() {
     return;
 }
 
-void auth_handleProfile(User **userList, char *username) {
+void auth_handleProfile(char *username) {
     if (loggedInUser == NULL) {
         printf("Anda belum login, silakan login terlebih dahulu.\n");
         return;
@@ -157,7 +157,7 @@ void auth_handleProfile(User **userList, char *username) {
     char createdAtStr[TIME_STAMP_LENGTH];
     timeStamp_toString(viewedUser->created_at, createdAtStr);
 
-    List *userPosts = post_filterByUserId(postList, viewedUser->id);
+    List *userPosts = post_filterByUserId(viewedUser->id);
     list_sort(userPosts, post_compareNewer, true);
 
     int followers = social_getFollowers(&listSocial, viewedUser->id)->length;
@@ -188,7 +188,7 @@ void auth_handleProfile(User **userList, char *username) {
         Post *p = (Post *)list_getAt(userPosts, i);
         
         char subgrodditName[MAX_NAME_LENGTH];
-        str_copy(subgrodditName, subgroddit_getById(subgrodditList, p->subgroddit_id)->name, sizeof(subgrodditName));
+        str_copy(subgrodditName, subgroddit_getById(p->subgroddit_id)->name, sizeof(subgrodditName));
 
         char postTimeStr[TIME_STAMP_LENGTH];
         timeStamp_toString(p->created_at, postTimeStr);

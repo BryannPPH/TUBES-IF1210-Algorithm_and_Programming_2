@@ -60,18 +60,21 @@ void subgroddit_printPosts(List *sortedPosts) {
 
 Subgroddit *validateViewArgs(char *name, char *mode, char *order) {
     if (str_compare(mode, "HOT") != 0 && str_compare(mode, "NEW") != 0) {
-        printf(RED "Mode %s tidak dikenali!\nGunakan HOT atau NEW sebagai mode yang valid.\n" RESET, mode);
+        printf(RED "Mode %s tidak dikenali!\n" RESET, mode);
+        printf(YELLOW "Gunakan HOT atau NEW sebagai mode yang valid.\n" RESET);
         return NULL;
     }
 
     if (str_compare(order, "INCR") != 0 && str_compare(order, "DECR") != 0) {
-        printf(RED "Order %s tidak dikenali!\nGunakan INCR atau DECR sebagai mode yang valid.\n" RESET, order);
+        printf(RED "Order %s tidak dikenali!\n" RESET, order);
+        printf(YELLOW "Gunakan INCR atau DECR sebagai mode yang valid.\n" RESET);
         return NULL;
     }
 
     Subgroddit *hit = subgroddit_getByName(name);
     if (hit == NULL) {
-        printf(RED "Subgroddit %s tidak ditemukan!\nGunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" RESET, name);
+        printf(RED "Subgroddit %s tidak ditemukan!\n" RESET, name);
+        printf(YELLOW "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" RESET);
         return NULL;
     }
 
@@ -122,7 +125,7 @@ void subgroddit_handleCreate(char *name) {
         return;
     }
 
-    int id = availableIdSubgroddit();
+    int id = subgroddit_availableId();
     subgroddit_create(id, name);
     printf(GREEN "Subgroddit %s berhasil dibuat!\n", name);
     printf("Gunakan perintah POST untuk membuat postingan di Subgroddit ini.\n" RESET);

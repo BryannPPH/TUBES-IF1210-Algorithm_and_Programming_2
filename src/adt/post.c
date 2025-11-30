@@ -6,9 +6,10 @@
 #include "app.h"
 #include <stdio.h>
 #include <stdlib.h>
+
 Post *postList[POST_MAX_ID] = { NULL };
 
-Post *post_create(Post **postList, int id, int subgroddit_id, int author_id, TimeStamp created_at) {
+Post *post_create(int id, int subgroddit_id, int author_id, TimeStamp created_at) {
     Post *p = (Post *)malloc(sizeof(Post));
     if (p == NULL) {
         fprintf(stderr, "Memory allocation failed for Post\n");
@@ -27,12 +28,12 @@ Post *post_create(Post **postList, int id, int subgroddit_id, int author_id, Tim
     return p;
 }
 
-void post_delete(Post **postList, int id) {
-    Post *post = post_getById(postList, id);
+void post_delete(int id) {
+    Post *post = post_getById(id);
     if (post == NULL) return;
     
     // Hapus dari subgroddit
-    Subgroddit *parent = subgroddit_getById(subgrodditList, post->subgroddit_id);
+    Subgroddit *parent = subgroddit_getById(post->subgroddit_id);
     int index = list_indexOf(parent->posts, &post, post_compareId);
     list_removeAt(parent->posts, index);
 
@@ -58,14 +59,14 @@ void post_delete(Post **postList, int id) {
     postList[id] = NULL;
 }
 
-Post *post_getById(Post **postList, int id) {
+Post *post_getById(int id) {
     if (id >= 0 && id < POST_MAX_ID) {
         return postList[id];
     }
     return NULL;
 }
 
-List *post_filterByUserId(Post **postList, int user_id) {
+List *post_filterByUserId(int user_id) {
     List *filteredPosts = list_create();
     for (int i = 0; i < POST_MAX_ID; i++) {
         Post *post = postList[i];
@@ -96,8 +97,8 @@ int post_compareId(const void *a, const void *b) {
     return postA->id - postB->id;
 }
 
-void post_addToSubgroddit(Post *post, Subgroddit **subgrodditList) {
-    Subgroddit *parent = subgroddit_getById(subgrodditList, post->subgroddit_id);
+void post_addToSubgroddit(Post *post) {
+    Subgroddit *parent = subgroddit_getById(post->subgroddit_id);
     list_insertFirst(parent->posts, post);
 }
 

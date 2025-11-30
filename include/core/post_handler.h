@@ -1,7 +1,10 @@
-#include "../adt/post.h"
+#ifndef POST_HANDLER_H
+#define POST_HANDLER_H
 
-void command_post();
+void post_handleCreate();
 
-void command_view_post(const char *idToken);
+void post_handleView(const char *idToken);
 
-void command_delete_post(const char *idToken);
+void post_handleDelete(const char *idToken);
+
+#endif

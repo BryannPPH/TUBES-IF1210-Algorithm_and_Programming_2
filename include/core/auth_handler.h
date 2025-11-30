@@ -5,12 +5,12 @@
 
 extern User *loggedInUser;
 
-void auth_handleRegister(User **userList);
+void auth_handleRegister();
 
-void auth_handleLogin(User **userList);
+void auth_handleLogin();
 
 void auth_handleLogout();
 
-void auth_handleProfile(User **userList, char *username);
+void auth_handleProfile(char *username);
 
 #endif

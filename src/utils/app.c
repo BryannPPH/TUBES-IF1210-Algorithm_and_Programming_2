@@ -19,7 +19,7 @@ void processCommand(char *args, int argsCount) {
     char mainCommand[MAX_INPUT];
     cli_getKata(args, 0, mainCommand);
 
-    if (str_compare(mainCommand, "q") == 0 || str_compare(mainCommand, "QUIT;") == 0) run = false;
+    if (str_compare(mainCommand, "q") == 0 || str_compare(mainCommand, "QUIT") == 0) run = false;
 
     // AUTHENTICATION COMMANDS
     // --------------------------------------------------
@@ -83,14 +83,14 @@ void processCommand(char *args, int argsCount) {
             printf("Apakah maksudmu '%sPOST%s'?\n", YELLOW, RESET);
             return;
         }
-        command_post();
+        post_handleCreate();
     }
 
     else if (str_compare(mainCommand, "VIEW_POST") == 0) {
         if (argsCount != 2) {
             if (argsCount == 1) {
                 printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
-                printf("Apakah maksudmu '%sVIEW_POST <post_id>%s'?\n"YELLOW, RESET);
+                printf("Apakah maksudmu '%sVIEW_POST <post_id>%s'?\n", YELLOW, RESET);
             }
             
             else {
@@ -102,9 +102,9 @@ void processCommand(char *args, int argsCount) {
             }
             return;
         }
-        char username[USERNAME_MAX_LENGTH];
-        cli_getKata(args, 1, username);
-        command_viewPost(username);
+        char postId[8];
+        cli_getKata(args, 1, postId);
+        post_handleView(postId);
     }
 
     else if (str_compare(mainCommand, "DELETE_POST") == 0) {
@@ -125,7 +125,7 @@ void processCommand(char *args, int argsCount) {
         }
         char idToken[20];
         cli_getKata(args, 1, idToken);
-        command_deletePost(idToken);
+        post_handleDelete(idToken);
     } 
     
     // SUBGRODDIT COMMANDS
@@ -149,7 +149,7 @@ void processCommand(char *args, int argsCount) {
         }
         char name[MAX_NAME_LENGTH];
         cli_getKata(args, 1, name);
-        command_createSubgroddit(name);
+        subgroddit_handleCreate(name);
     }
 
     else if (str_compare(mainCommand, "VIEW_SUBGRODDIT") == 0) {
@@ -192,7 +192,7 @@ void processCommand(char *args, int argsCount) {
         cli_getKata(args, 2, mode);
         char order[10];
         cli_getKata(args, 3, order);
-        command_viewSubgroddit(name, mode, order);
+        subgroddit_handleView(name, mode, order);
     }
 
     // COMMENT AND REPLY COMMANDS
@@ -409,15 +409,15 @@ void initializeData(const char *folderName)
 
     char pathPost[256];
     snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
-    parsePostCSV(pathPost, postList);
+    parsePostCSV(pathPost);
 
     char pathComment[256];
     snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
-    parseCommentCSV(pathComment, postList);
+    parseCommentCSV(pathComment);
 
     char pathVoting[256];
     snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
-    parseVotingCSV(pathVoting, postList);
+    parseVotingCSV(pathVoting);
 
     char pathSocial[256];
     snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);

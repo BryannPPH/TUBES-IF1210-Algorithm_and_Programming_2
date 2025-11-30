@@ -16,11 +16,11 @@
 
 void parseUserCSV(const char *filename, User *userList[]);
 
-void parsePostCSV(const char *filename, Post *postList[]);
+void parsePostCSV(const char *filename);
 
-void parseCommentCSV(const char *filename, Post *postList[]);
+void parseCommentCSV(const char *filename);
 
-void parseVotingCSV(const char *filename, Post *postList[]);
+void parseVotingCSV(const char *filename);
 
 void parseSocialCSV(const char *filename, Social *social);
 

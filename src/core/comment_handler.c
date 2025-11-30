@@ -54,14 +54,14 @@ static List *getParentList(Comment *comment) {
     if (comment->parent_comment_id == -1) {
         Post *parentPost = (Post *)comment->parent;
         if (parentPost == NULL) {
-            parentPost = post_getById(postList, comment->post_id);
+            parentPost = post_getById(comment->post_id);
         }
         return parentPost ? parentPost->comments : NULL;
     }
 
     Comment *parentComment = (Comment *)comment->parent;
     if (parentComment == NULL) {
-        Post *post = post_getById(postList, comment->post_id);
+        Post *post = post_getById(comment->post_id);
         if (post != NULL) {
             parentComment = comment_getFromPost(post, comment->parent_comment_id);
         }
@@ -113,7 +113,7 @@ void handleComment(char *command, int commandLength) {
         return;
     }
 
-    Post *post = post_getById(postList, postId);
+    Post *post = post_getById(postId);
     if (post == NULL) {
         printf("Post P%03d tidak ditemukan.\n", postId);
         return;
@@ -186,7 +186,7 @@ void handleDeleteComment(char *command, int commandLength) {
         return;
     }
 
-    Post *post = post_getById(postList, postId);
+    Post *post = post_getById(postId);
     if (post == NULL) {
         printf("Post P%03d tidak ditemukan.\n", postId);
         return;

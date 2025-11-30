@@ -17,4 +17,6 @@ char *str_chr(const char *str, int c);
 
 char *str_token(char *str, const char *delim);
 
+char *str_trim(char *str);
+
 #endif

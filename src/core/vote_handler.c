@@ -176,7 +176,7 @@ int countDownVotes(int target_id, VoteTarget target)
 void command_upVotePost(int post_id)
 {
 
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
 
     if (post == NULL)
     {
@@ -215,7 +215,7 @@ void command_upVotePost(int post_id)
 void command_downVotePost(int post_id)
 {
 
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
     if (post == NULL)
     {
         printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
@@ -253,7 +253,7 @@ void command_downVotePost(int post_id)
 void command_undoVotePost(int post_id)
 {
 
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
     if (post == NULL)
     {
         printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);
@@ -284,7 +284,7 @@ void command_undoVotePost(int post_id)
 
 void command_upVoteComment(int post_id, int comment_id)
 {
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
     if (post == NULL)
     {
         printf("POST DENGAN ID [P%03d] tidak ditemukan!\n", post_id);
@@ -329,7 +329,7 @@ void command_upVoteComment(int post_id, int comment_id)
 
 void command_downVoteComment(int post_id, int comment_id)
 {
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
     if (post == NULL)
     {
         printf("POST DENGAN ID [P%03d] tidak ditemukan!.\n", post_id);
@@ -368,7 +368,7 @@ void command_downVoteComment(int post_id, int comment_id)
 
 void command_undoVoteComment(int post_id, int comment_id)
 {
-    Post *post = post_getById(postList, post_id);
+    Post *post = post_getById(post_id);
     if (post == NULL)
     {
         printf("POST DENGAN ID [P%03d] TIDAK DITEMUKAN!\n", post_id);

@@ -2,39 +2,26 @@
 
 #include "app.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     sv = sistem_voting_create();
-    if (argc < 2)
-    {
+    if (argc < 2) {
         initializeData("data/file1");
-    }
-    else
-    {
+    } else {
         initializeData(argv[1]);
     }
 
     char command[MAX_INPUT];
     printData();
-    printTitle();
+    ui_printTitle();
+    ui_printSeparatorFull();
 
-    while (run)
-    {
+    while (run) {
         int commandLength = 0;
-        printf(YELLOW ">> ");
-
+        printf(CYAN ">> ");
         cli_getCommand(command, &commandLength);
-
         printf(RESET);
-
-        printf(RESET);
-
-        if (command[0] == '\0')
-            continue;
-
+        if (command[0] == '\0') continue;
         processCommand(command, commandLength);
-
-        printf(BLUE "\n=========================================================================================================\n" RESET);
     }
 
     return 0;

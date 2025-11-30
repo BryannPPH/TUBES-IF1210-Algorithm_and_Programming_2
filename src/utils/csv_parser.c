@@ -48,7 +48,7 @@ void parseUserCSV(const char *filename, User *userList[]) {
     }
 }
 
-void parsePostCSV(const char *filename, Post *postList[]) {
+void parsePostCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 
@@ -104,10 +104,10 @@ void parsePostCSV(const char *filename, Post *postList[]) {
         int downvotes = kata_toInteger(kata_current);
 
         if (post_id >= 0 && post_id < POST_MAX_ID) {
-            Post *p = post_create(postList, post_id, subgroddit_id, author_id, ts);
+            Post *p = post_create(post_id, subgroddit_id, author_id, ts);
             post_addContent(p, title, content, upvotes, downvotes);
 
-            Subgroddit *sg = subgroddit_getById(subgrodditList, subgroddit_id);
+            Subgroddit *sg = subgroddit_getById(subgroddit_id);
             if (sg != NULL) {
                 list_insertLast(sg->posts, p);
             }
@@ -116,7 +116,7 @@ void parsePostCSV(const char *filename, Post *postList[]) {
     }
 }
 
-void parseCommentCSV(const char *filename, Post *postList[]) {
+void parseCommentCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 
@@ -161,7 +161,7 @@ void parseCommentCSV(const char *filename, Post *postList[]) {
         int downvotes = kata_toInteger(kata_current);
 
         // Buat comment dan masukkan ke post terkait
-        Post *parentPost = post_getById(postList, post_id);
+        Post *parentPost = post_getById(post_id);
         if (parentPost != NULL) {
             Comment *c = comment_create(comment_id, post_id, author_id, parent_comment_id, parentPost->created_at);
             comment_addContent(c, content, upvotes, downvotes);
@@ -179,7 +179,7 @@ void parseCommentCSV(const char *filename, Post *postList[]) {
     }
 }
 
-void parseVotingCSV(const char *filename, Post *postList[]) {
+void parseVotingCSV(const char *filename) {
     karakter_start(filename);
     kata_setCSVMode(true);
 
@@ -224,7 +224,7 @@ void parseVotingCSV(const char *filename, Post *postList[]) {
 
 
         if (target == POST) {
-            Post *p = post_getById(postList, target_id);
+            Post *p = post_getById(target_id);
             if (p == NULL) {
                 printf("WARNING: Post ID %d not found for vote\n", target_id);
             } else {
@@ -301,7 +301,7 @@ void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]) {
         kata_toString(kata_current, name, MAX_NAME_LENGTH);
 
         if (sub_id >= 0 && sub_id < MAX_SUB_ID) {
-            subgroddit_create(subgrodditList, sub_id, name);
+            subgroddit_create(sub_id, name);
         }
 
         kata_start();
