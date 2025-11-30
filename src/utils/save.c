@@ -50,7 +50,7 @@ static void savePostCSV(const char *folderName) {
         if (p == NULL) continue;
         char buf[20];
         timeStamp_toString(p->created_at, buf);
-        fprintf(fpost, "P%03d,S%03d,USER%03d,%s,%s,%s,%d,%d\n", i, p->subgroddit_id, p->author_id, p->title, p->content, buf, p->upvotes, p->downvotes);
+        fprintf(fpost, "P%03d,S%03d,USER%03d,\"%s\",\"%s\",%s,%d,%d\n", i, p->subgroddit_id, p->author_id, p->title, p->content, buf, p->upvotes, p->downvotes);
     }
     fclose(fpost);
 }
