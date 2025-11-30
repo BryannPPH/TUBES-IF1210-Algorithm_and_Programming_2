@@ -8,69 +8,55 @@
 #include "cliParser.h"
 #include "auth.h"
 #include "save.h"
+#include "subgroddit_handler.h"
+#include "comment_handler.h"
 #include "user_interface.h"
 
 boolean run = true;
 
 boolean isParsingData = true;
 
-void processCommand(char *command, int commandLength)
-{
+void processCommand(char *command, int commandLength) {
     char mainCommand[MAX_COMMAND];
     getWord(command, 0, mainCommand);
 
-    if (str_compare(mainCommand, "q") == 0)
-    {
-        run = false;
-    }
+    if (str_compare(mainCommand, "q") == 0) run = false;
 
-    else if ((str_compare(mainCommand, "LOGIN") == 0))
-    {
-        if (commandLength > 1)
-        {
+    else if ((str_compare(mainCommand, "LOGIN") == 0)) {
+        if (commandLength > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
             printf("Apakah maksudmu '%sLOGIN%s'?\n", YELLOW, RESET);
             return;
         }
-
         auth_handleLogin(userList);
     }
 
-    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1)
-    {
-        if (commandLength > 1)
-        {
+    else if ((str_compare(mainCommand, "LOGOUT") == 0) && commandLength == 1) {
+        if (commandLength > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
             printf("Apakah maksudmu '%sLOGOUT%s'?\n", YELLOW, RESET);
             return;
         }
-
         auth_handleLogout();
     }
 
-    else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1)
-    {
-        if (commandLength > 1)
-        {
+    else if ((str_compare(mainCommand, "REGISTER") == 0) && commandLength == 1) {
+        if (commandLength > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
             printf("Apakah maksudmu '%sREGISTER%s'?\n", YELLOW, RESET);
             return;
         }
-
         auth_handleRegister(userList);
     }
 
-    else if ((str_compare(mainCommand, "PROFILE") == 0))
-    {
-        if (commandLength != 2)
-        {
-            if (commandLength == 1)
-            {
+    else if ((str_compare(mainCommand, "PROFILE") == 0)) {
+        if (commandLength != 2) {
+            if (commandLength == 1) {
                 printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
                 printf("Apakah maksudmu '%sPROFILE <username>%s'?\n", YELLOW, RESET);
             }
-            else
-            {
+            
+            else {
                 printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
                 char tempUsername[USERNAME_MAX_LENGTH];
                 getWord(command, 1, tempUsername);
@@ -85,48 +71,47 @@ void processCommand(char *command, int commandLength)
         auth_handleProfile(userList, username);
     }
 
-    else if (str_compare(mainCommand, "POST") == 0)
-    {
+    else if (str_compare(mainCommand, "POST") == 0) {
         command_post();
     }
 
-    else if (str_compare(mainCommand, "VIEW_POST") == 0)
-    {
-        if (commandLength < 2)
-        {
+    else if (str_compare(mainCommand, "VIEW_POST") == 0) {
+        if (commandLength < 2) {
             printf("ID post tidak boleh kosong!\n");
-        }
-        else
-        {
-            char tempPostId[10];
-            getWord(command, 1, tempPostId);
-            command_view_post(tempPostId);
-        }
+        }         
+        char tempPostId[10];
+        getWord(command, 1, tempPostId);
+        command_view_post(tempPostId);
     }
 
-    else if (str_compare(mainCommand, "DELETE_POST") == 0)
-    {
-        if (commandLength < 2)
-        {
+    else if (str_compare(mainCommand, "DELETE_POST") == 0) {
+        if (commandLength < 2) {
             printf("ID post tidak boleh kosong!\n");
         }
-        else
-        {
+
+        else {
             char tempPostId[10];
             getWord(command, 1, tempPostId);
             command_delete_post(tempPostId);
         }
+    } 
+    
+    else if (str_compare(mainCommand, "CREATE_SUBGRODDIT") == 0) {
+        if (commandLength == 2){
+            handleCreateSubgroddit(command);
+        }else {
+            printf(RED"Format CREATE_SUBGRODDIT tidak valid!\n");
+            printf(RED"Gunakan: CREATE_SUBGRODDIT <NAME>\n");
+        }
     }
-    else if (str_compare(mainCommand, "UPVOTE_POST") == 0)
-    {
-        if (loggedInUser == NULL)
-        {
+
+    else if (str_compare(mainCommand, "UPVOTE_POST") == 0) {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
 
-        if (commandLength != 2)
-        {
+        if (commandLength != 2) {
             printf(RED "Format: UPVOTE_POST <post_id>\n" RESET);
             printf("Contoh: UPVOTE_POST P001\n");
             return;
@@ -137,12 +122,10 @@ void processCommand(char *command, int commandLength)
 
         // Parse P001 -> 1
         int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
             post_id = atoi(&postIdStr[1]);
         }
-        else
-        {
+        else {
             printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
             return;
         }
@@ -152,8 +135,7 @@ void processCommand(char *command, int commandLength)
 
     else if (str_compare(mainCommand, "DOWNVOTE_POST") == 0)
     {
-        if (loggedInUser == NULL)
-        {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
@@ -169,12 +151,11 @@ void processCommand(char *command, int commandLength)
         getWord(command, 1, postIdStr);
 
         int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
             post_id = atoi(&postIdStr[1]);
         }
-        else
-        {
+
+        else {
             printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
             return;
         }
@@ -182,16 +163,13 @@ void processCommand(char *command, int commandLength)
         command_downVotePost(post_id);
     }
 
-    else if (str_compare(mainCommand, "UNDO_VOTE_POST") == 0)
-    {
-        if (loggedInUser == NULL)
-        {
+    else if (str_compare(mainCommand, "UNDO_VOTE_POST") == 0) {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
 
-        if (commandLength != 2)
-        {
+        if (commandLength != 2) {
             printf(RED "Format: UNDO_VOTE_POST <post_id>\n" RESET);
             printf("Contoh: UNDO_VOTE_POST P001\n");
             return;
@@ -201,12 +179,9 @@ void processCommand(char *command, int commandLength)
         getWord(command, 1, postIdStr);
 
         int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
             post_id = atoi(&postIdStr[1]);
-        }
-        else
-        {
+        } else {
             printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
             return;
         }
@@ -214,16 +189,13 @@ void processCommand(char *command, int commandLength)
         command_undoVotePost(post_id);
     }
 
-    else if (str_compare(mainCommand, "UPVOTE_COMMENT") == 0)
-    {
-        if (loggedInUser == NULL)
-        {
+    else if (str_compare(mainCommand, "UPVOTE_COMMENT") == 0) {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
 
-        if (commandLength != 3)
-        {
+        if (commandLength != 3) {
             printf(RED "Format: UPVOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: UPVOTE_COMMENT P001 3\n");
             return;
@@ -250,16 +222,13 @@ void processCommand(char *command, int commandLength)
         command_upVoteComment(post_id, comment_id);
     }
 
-    else if (str_compare(mainCommand, "DOWNVOTE_COMMENT") == 0)
-    {
-        if (loggedInUser == NULL)
-        {
+    else if (str_compare(mainCommand, "DOWNVOTE_COMMENT") == 0) {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
 
-        if (commandLength != 3)
-        {
+        if (commandLength != 3) {
             printf(RED "Format: DOWNVOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: DOWNVOTE_COMMENT P001 3\n");
             return;
@@ -271,31 +240,24 @@ void processCommand(char *command, int commandLength)
         getWord(command, 2, commentIdStr);
 
         int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
             post_id = atoi(&postIdStr[1]);
-        }
-        else
-        {
+        } else {
             printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
             return;
         }
 
         int comment_id = atoi(commentIdStr);
-
         command_downVoteComment(post_id, comment_id);
     }
 
-    else if (str_compare(mainCommand, "UNDO_VOTE_COMMENT") == 0)
-    {
-        if (loggedInUser == NULL)
-        {
+    else if (str_compare(mainCommand, "UNDO_VOTE_COMMENT") == 0) {
+        if (loggedInUser == NULL) {
             printf(RED "Anda harus login terlebih dahulu!\n" RESET);
             return;
         }
 
-        if (commandLength != 3)
-        {
+        if (commandLength != 3) {
             printf(RED "Format: UNDO_VOTE_COMMENT <post_id> <comment_id>\n" RESET);
             printf("Contoh: UNDO_VOTE_COMMENT P001 3\n");
             return;
@@ -307,12 +269,11 @@ void processCommand(char *command, int commandLength)
         getWord(command, 2, commentIdStr);
 
         int post_id = -1;
-        if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
-        {
+        if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
             post_id = atoi(&postIdStr[1]);
         }
-        else
-        {
+        
+        else {
             printf(RED "Format ID post salah! Harus diawali dengan 'P'\n" RESET);
             return;
         }
@@ -322,157 +283,20 @@ void processCommand(char *command, int commandLength)
         command_undoVoteComment(post_id, comment_id);
     }
 
-    else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1)
-    {
+    else if ((str_compare(mainCommand, "SAVE") == 0) && commandLength == 1) {
         saveDataHandler();
     }
-    else if (str_compare(mainCommand, "FOLLOW") == 0)
-    {
-        if (commandLength != 2)
-        {
-            if (commandLength == 1)
-            {
-                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
-                printf("Apakah maksudmu '%sFOLLOW <username>%s'?\n", YELLOW, RESET);
-            }
-            else
-            {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
-                char tempUsername[USERNAME_MAX_LENGTH];
-                getWord(command, 1, tempUsername);
-                printf("Apakah maksudmu '%sFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
-            }
-            return;
-        }
 
-        if (loggedInUser == NULL)
-        {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-
-        char targetusername[USERNAME_MAX_LENGTH];
-        getWord(command, 1, targetusername);
-
-        User *targetUser = user_getByUsername(userList, targetusername);
-
-        if (targetUser == NULL)
-        {
-            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
-            return;
-        }
-
-        followUser(targetUser->id);
-    }
-    else if (str_compare(mainCommand, "UNFOLLOW") == 0)
-    {
-        if (commandLength != 2)
-        {
-            if (commandLength == 1)
-            {
-                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
-                printf("Apakah maksudmu '%sUNFOLLOW <username>%s'?\n", YELLOW, RESET);
-            }
-            else
-            {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
-                char tempUsername[USERNAME_MAX_LENGTH];
-                getWord(command, 1, tempUsername);
-                printf("Apakah maksudmu '%sUNFOLLOW %s%s'?\n", YELLOW, tempUsername, RESET);
-            }
-            return;
-        }
-        if (loggedInUser == NULL)
-        {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-        char targetusername[USERNAME_MAX_LENGTH];
-        getWord(command, 1, targetusername);
-
-        User *targetUser = user_getByUsername(userList, targetusername);
-
-        if (targetUser == NULL)
-        {
-            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
-            return;
-        }
-        unfollowUser(targetUser->id);
-    }
-    else if (str_compare(mainCommand, "FOLLOWERS") == 0)
-    {
-        if (commandLength != 2)
-        {
-            if (commandLength == 1)
-            {
-                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
-                printf("Apakah maksudmu '%sFOLLOWERS <username>%s'?\n", YELLOW, RESET);
-            }
-            else
-            {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
-                char tempUsername[USERNAME_MAX_LENGTH];
-                getWord(command, 1, tempUsername);
-                printf("Apakah maksudmu '%sFOLLOWERS %s%s'?\n", YELLOW, tempUsername, RESET);
-            }
-            return;
-        }
-        if (loggedInUser == NULL)
-        {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-        char targetusername[USERNAME_MAX_LENGTH];
-        getWord(command, 1, targetusername);
-
-        User *targetUser = user_getByUsername(userList, targetusername);
-
-        if (targetUser == NULL)
-        {
-            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
-            return;
-        }
-        viewFollowers(targetUser->id);
-    }
-    else if (str_compare(mainCommand, "FOLLOWING") == 0)
-    {
-        if (commandLength != 2)
-        {
-            if (commandLength == 1)
-            {
-                printf(RED "Perintah '%s' tidak lengkap.\n" RESET, command);
-                printf("Apakah maksudmu '%sFOLLOWING <username>%s'?\n", YELLOW, RESET);
-            }
-            else
-            {
-                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
-                char tempUsername[USERNAME_MAX_LENGTH];
-                getWord(command, 1, tempUsername);
-                printf("Apakah maksudmu '%sFOLLOWING %s%s'?\n", YELLOW, tempUsername, RESET);
-            }
-            return;
-        }
-        if (loggedInUser == NULL)
-        {
-            printf(RED "Anda harus login terlebih dahulu!\n" RESET);
-            return;
-        }
-        char targetusername[USERNAME_MAX_LENGTH];
-        getWord(command, 1, targetusername);
-
-        User *targetUser = user_getByUsername(userList, targetusername);
-
-        if (targetUser == NULL)
-        {
-            printf(RED "Tidak ada pengguna dengan username %s.\n" RESET, targetusername);
-            return;
-        }
-        viewFollowing(targetUser->id);
+    else if ((str_compare(mainCommand, "COMMENT") == 0)){
+        handleComment(command, commandLength);
     }
 
-    else
-    {
-        printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
+    else if ((str_compare(mainCommand, "DELETE_COMMENT") == 0)){
+        handleDeleteComment(command, commandLength);
+    }
+    
+    else {
+        printf(RED"Perintah '%s' tidak dikenali.\n"RESET, command);
     }
 }
 
