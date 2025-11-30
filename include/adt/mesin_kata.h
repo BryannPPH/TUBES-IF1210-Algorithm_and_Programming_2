@@ -4,38 +4,40 @@
 #include "mesin_karakter.h"
 #include "boolean.h"
 
-#define NMax 1024
-#define BLANK ' '
+#define MAX_INPUT 1024
 
-typedef struct {
-    char TabWord[NMax];
-    int Length;
-} Word;
+typedef struct Kata {
+    char buffer[MAX_INPUT];
+    int length;
+} Kata;
 
-extern Word currentWord;
-extern boolean EndWord;
+extern Kata kata_current;
 
-extern boolean CSV;
+extern boolean kata_end;
 
-void setCSVMode(boolean mode);
+extern boolean isCSV;
 
 // For CLI
-void ignoreBlanks();    
+void kata_ignoreBlanks();    
 
-void startWord();
+void kata_start();
 
-void advanceWord();
+void kata_advance();
 
-void copyWord();
+void kata_copy();
 
 // For CSV
-void ignoreCSVDelimiter();
+void kata_setCSVMode(boolean mode);
 
-void copyWordCSV();
+void kata_ignoreDelimiter();
+
+void kata_copyCSV();
 
 // Helpers
-int wordToInt(Word w);
 
-void copyWordToString(Word w, char *dest, int maxlen);
+
+int kata_toInteger(Kata w);
+
+void kata_toString(Kata w, char *dest, int maxlen);
 
 #endif

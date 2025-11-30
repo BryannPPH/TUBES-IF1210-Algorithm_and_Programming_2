@@ -1,4 +1,6 @@
 #include "subgroddit_handler.h"
+
+#include "mesin_kata.h"
 #include "auth_handler.h"
 
 boolean isSubgrodditFull(Subgroddit **subgrodditList) {
@@ -178,8 +180,8 @@ void handleCreateSubgroddit(char *command) {
         return;
     }
 
-    char name[MAX_COMMAND] = {0};
-    getWord(command, 1, name);
+    char name[MAX_INPUT] = {0};
+    cli_getKata(command, 1, name);
     createSubgrodditByName(name);
 }
 
@@ -191,12 +193,12 @@ void handleViewSubgroddit(char *command) {
         return;
     }
 
-    char name[MAX_COMMAND] = {0};
-    char mode[MAX_COMMAND] = {0};
-    char order[MAX_COMMAND] = {0};
-    getWord(command, 1, name);
-    getWord(command, 2, mode);
-    getWord(command, 3, order);
+    char name[MAX_INPUT] = {0};
+    char mode[MAX_INPUT] = {0};
+    char order[MAX_INPUT] = {0};
+    cli_getKata(command, 1, name);
+    cli_getKata(command, 2, mode);
+    cli_getKata(command, 3, order);
 
     if (name[0] == '\0' || mode[0] == '\0' || order[0] == '\0') {
         printf("Format VIEW_SUBGRODDIT tidak valid!\n");

@@ -2,124 +2,126 @@
 
 #include "mesin_kata.h"
 
-boolean EndWord;
-Word currentWord;
-boolean CSV = false;
+boolean kata_end;
 
-void setCSVMode(boolean mode) {
-    CSV = mode;
+Kata kata_current;
+
+boolean isCSV = false;
+
+void kata_setCSVMode(boolean mode) {
+    isCSV = mode;
 }
 
-void ignoreBlanks() {
-    while (currentChar == '\n' || currentChar == BLANK || currentChar == '\t') {
-        advanceCharacter();
+void kata_ignoreBlanks() {
+    while (karakter_isBlank(karakter_current)) {
+        karakter_advance();
     }
 }
 
-void copyWord() {
-    currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK) {
-        if (currentWord.Length < NMax) {
-            currentWord.TabWord[currentWord.Length++] = currentChar;
-            advanceCharacter();
+void kata_copy() {
+    kata_current.length = 0;
+    while (!karakter_isBlank(karakter_current) && karakter_current != MARK) {
+        if (kata_current.length < MAX_INPUT) {
+            kata_current.buffer[kata_current.length++] = karakter_current;
+            karakter_advance();
         }
         else
             break;
     }
-    currentWord.TabWord[currentWord.Length] = '\0';
+    kata_current.buffer[kata_current.length] = '\0';
 }
 
-void ignoreCSVDelimiter() {
-    while (currentChar == ',' || currentChar == '\n') {
-        advanceCharacter();
+void kata_ignoreDelimiter() {
+    while (karakter_isDelimiter(karakter_current)) {
+        karakter_advance();
     }
 }
 
-void copyWordCSV() {
+void kata_copyCSV() {
     int i = 0;
 
-    if (currentChar == '"') {
-        advanceCharacter();
+    if (karakter_current == '"') {
+        karakter_advance();
 
-        while (currentChar != '"' && currentChar != MARK && currentChar != EOF && i < NMax - 1) {
-            currentWord.TabWord[i++] = currentChar;
-            advanceCharacter();
+        while (karakter_current != '"' && karakter_current != MARK && karakter_current != EOF && i < MAX_INPUT - 1) {
+            kata_current.buffer[i++] = karakter_current;
+            karakter_advance();
         }
 
-        if (currentChar == '"') advanceCharacter();  
-        if (currentChar == ',') advanceCharacter();
+        if (karakter_current == '"') karakter_advance();  
+        if (karakter_current == ',') karakter_advance();
     } else {
-        while (currentChar != ',' && currentChar != '\n' && currentChar != MARK && i < NMax - 1) {
-            currentWord.TabWord[i++] = currentChar;
-            advanceCharacter();
+        while (karakter_current != ',' && karakter_current != '\n' && karakter_current != MARK && i < MAX_INPUT - 1) {
+            kata_current.buffer[i++] = karakter_current;
+            karakter_advance();
         }
-        if (currentChar == ',') advanceCharacter();
+        if (karakter_current == ',') karakter_advance();
     }
 
-    currentWord.Length = i;
-    currentWord.TabWord[i] = '\0';
+    kata_current.length = i;
+    kata_current.buffer[i] = '\0';
 }
 
-void startWord() {
-    if (CSV) {
-        ignoreCSVDelimiter();
+void kata_start() {
+    if (isCSV) {
+        kata_ignoreDelimiter();
     } else {
-        ignoreBlanks();
+        kata_ignoreBlanks();
     }
 
-    if (currentChar == MARK) {
-        EndWord = true;
+    if (karakter_current == MARK) {
+        kata_end = true;
     } else {
-        EndWord = false;
-        if (CSV) copyWordCSV();
-        else copyWord();
+        kata_end = false;
+        if (isCSV) kata_copyCSV();
+        else kata_copy();
     }
 }
 
-void advanceWord() {
-    if (CSV) {
-        ignoreCSVDelimiter();
+void kata_advance() {
+    if (isCSV) {
+        kata_ignoreDelimiter();
     } else {
-        ignoreBlanks();
+        kata_ignoreBlanks();
     }
 
-    if (currentChar == MARK) {
-        EndWord = true;
+    if (karakter_current == MARK) {
+        kata_end = true;
     }
     else {
-        EndWord = false;
-        if (CSV) copyWordCSV();
-        else copyWord();
+        kata_end = false;
+        if (isCSV) kata_copyCSV();
+        else kata_copy();
 
-        if (!CSV) ignoreBlanks();
+        if (!isCSV) kata_ignoreBlanks();
     }
 }
 
-int wordToInt(Word w) {
+int kata_toInteger(Kata w) {
     int val = 0;
     int sign = 1;
     int i = 0;
 
-    if (w.Length == 0) return 0;
+    if (w.length == 0) return 0;
 
-    if (w.TabWord[0] == '-') {
+    if (w.buffer[0] == '-') {
         sign = -1;
         i++;
     }
 
-    for (; i < w.Length; i++) {
-        if (w.TabWord[i] >= '0' && w.TabWord[i] <= '9') {
-            val = val * 10 + (w.TabWord[i] - '0');
+    for (; i < w.length; i++) {
+        if (w.buffer[i] >= '0' && w.buffer[i] <= '9') {
+            val = val * 10 + (w.buffer[i] - '0');
         }
     }
 
     return sign * val;
 }
 
-void copyWordToString(Word w, char *dest, int maxlen) {
+void kata_toString(Kata w, char *dest, int maxlen) {
     int i;
-    for (i = 0; i < w.Length && i < maxlen - 1; i++) {
-        dest[i] = w.TabWord[i];
+    for (i = 0; i < w.length && i < maxlen - 1; i++) {
+        dest[i] = w.buffer[i];
     }
     dest[i] = '\0';
 }

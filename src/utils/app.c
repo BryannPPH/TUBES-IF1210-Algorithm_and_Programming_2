@@ -16,8 +16,8 @@ boolean run = true;
 boolean isParsingData = true;
 
 void processCommand(char *command, int commandLength) {
-    char mainCommand[MAX_COMMAND];
-    getWord(command, 0, mainCommand);
+    char mainCommand[MAX_INPUT];
+    cli_getKata(command, 0, mainCommand);
 
     if (str_compare(mainCommand, "q") == 0) run = false;
 
@@ -58,14 +58,14 @@ void processCommand(char *command, int commandLength) {
             else {
                 printf(RED "Perintah '%s' tidak dikenali.\n" RESET, command);
                 char tempUsername[USERNAME_MAX_LENGTH];
-                getWord(command, 1, tempUsername);
+                cli_getKata(command, 1, tempUsername);
 
                 printf("Apakah maksudmu '%sPROFILE %s%s'?\n", YELLOW, tempUsername, RESET);
             }
             return;
         }
         char username[USERNAME_MAX_LENGTH];
-        getWord(command, 1, username);
+        cli_getKata(command, 1, username);
 
         auth_handleProfile(userList, username);
     }
@@ -79,7 +79,7 @@ void processCommand(char *command, int commandLength) {
             printf("ID post tidak boleh kosong!\n");
         }         
         char tempPostId[10];
-        getWord(command, 1, tempPostId);
+        cli_getKata(command, 1, tempPostId);
         command_view_post(tempPostId);
     }
 
@@ -90,7 +90,7 @@ void processCommand(char *command, int commandLength) {
 
         else {
             char tempPostId[10];
-            getWord(command, 1, tempPostId);
+            cli_getKata(command, 1, tempPostId);
             command_delete_post(tempPostId);
         }
     } 
@@ -117,7 +117,7 @@ void processCommand(char *command, int commandLength) {
         }
 
         char postIdStr[10];
-        getWord(command, 1, postIdStr);
+        cli_getKata(command, 1, postIdStr);
 
         // Parse P001 -> 1
         int post_id = -1;
@@ -147,7 +147,7 @@ void processCommand(char *command, int commandLength) {
         }
 
         char postIdStr[10];
-        getWord(command, 1, postIdStr);
+        cli_getKata(command, 1, postIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -175,7 +175,7 @@ void processCommand(char *command, int commandLength) {
         }
 
         char postIdStr[10];
-        getWord(command, 1, postIdStr);
+        cli_getKata(command, 1, postIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -202,8 +202,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        getWord(command, 1, postIdStr);
-        getWord(command, 2, commentIdStr);
+        cli_getKata(command, 1, postIdStr);
+        cli_getKata(command, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p')
@@ -235,8 +235,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        getWord(command, 1, postIdStr);
-        getWord(command, 2, commentIdStr);
+        cli_getKata(command, 1, postIdStr);
+        cli_getKata(command, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {
@@ -264,8 +264,8 @@ void processCommand(char *command, int commandLength) {
 
         char postIdStr[10];
         char commentIdStr[10];
-        getWord(command, 1, postIdStr);
-        getWord(command, 2, commentIdStr);
+        cli_getKata(command, 1, postIdStr);
+        cli_getKata(command, 2, commentIdStr);
 
         int post_id = -1;
         if (postIdStr[0] == 'P' || postIdStr[0] == 'p') {

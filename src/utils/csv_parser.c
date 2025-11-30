@@ -4,104 +4,104 @@
 #include "mesin_karakter.h"
 
 void parseUserCSV(const char *filename, User *userList[]) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     /* Skip header */
-    startWord();         
-    advanceWord();       
-    advanceWord();       
-    advanceWord();       
-    advanceWord();
-    advanceWord();
+    kata_start();         
+    kata_advance();       
+    kata_advance();       
+    kata_advance();       
+    kata_advance();
+    kata_advance();
 
     while (!EOP)
     {
         char idbuf[10];
-        copyWordToString(currentWord, idbuf, sizeof(idbuf));
+        kata_toString(kata_current, idbuf, sizeof(idbuf));
 
         int id = 0;
         for (int i = 4; idbuf[i] != '\0'; i++)
             id = id * 10 + (idbuf[i] - '0');
 
-        advanceWord();
+        kata_advance();
 
         char username[USERNAME_MAX_LENGTH];
-        copyWordToString(currentWord, username, USERNAME_MAX_LENGTH);
-        advanceWord();
+        kata_toString(kata_current, username, USERNAME_MAX_LENGTH);
+        kata_advance();
 
         char password[PASSWORD_MAX_LENGTH];
-        copyWordToString(currentWord, password, PASSWORD_MAX_LENGTH);
-        advanceWord();
+        kata_toString(kata_current, password, PASSWORD_MAX_LENGTH);
+        kata_advance();
 
-        int karma = wordToInt(currentWord);
-        advanceWord();
+        int karma = kata_toInteger(kata_current);
+        kata_advance();
 
         char tsbuf[25];
-        copyWordToString(currentWord, tsbuf, sizeof(tsbuf));
+        kata_toString(kata_current, tsbuf, sizeof(tsbuf));
         TimeStamp ts = timeStamp_fromString(tsbuf);
 
         if (id >= 0 && id < MAX_USER_ID) {
             user_create(userList, id, username, password, ts, karma);
         }
-        startWord();
+        kata_start();
     }
 }
 
 void parsePostCSV(const char *filename, Post *postList[]) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     // Skip header
-    startWord(); 
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord();
-    advanceWord();
-    advanceWord();
-    advanceWord();
+    kata_start(); 
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance();
+    kata_advance();
+    kata_advance();
+    kata_advance();
 
     while (!EOP) {
         char post_id_buf[10];
-        copyWordToString(currentWord, post_id_buf, sizeof(post_id_buf));
+        kata_toString(kata_current, post_id_buf, sizeof(post_id_buf));
         int post_id = 0;
         for (int i = 1; post_id_buf[i] != '\0'; i++)
             post_id = post_id * 10 + (post_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char subgroddit_id_buf[10];
-        copyWordToString(currentWord, subgroddit_id_buf, sizeof(subgroddit_id_buf));
+        kata_toString(kata_current, subgroddit_id_buf, sizeof(subgroddit_id_buf));
         int subgroddit_id = 0;
         for (int i = 1; subgroddit_id_buf[i] != '\0'; i++)
             subgroddit_id = subgroddit_id * 10 + (subgroddit_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char author_id_buf[10];
-        copyWordToString(currentWord, author_id_buf, sizeof(author_id_buf));
+        kata_toString(kata_current, author_id_buf, sizeof(author_id_buf));
         int author_id = 0;
         for (int i = 4; author_id_buf[i] != '\0'; i++)
             author_id = author_id * 10 + (author_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char title[TITLE_MAX_LENGTH];
-        copyWordToString(currentWord, title, TITLE_MAX_LENGTH);
-        advanceWord();
+        kata_toString(kata_current, title, TITLE_MAX_LENGTH);
+        kata_advance();
 
         char content[CONTENT_MAX_LENGTH];
-        copyWordToString(currentWord, content, CONTENT_MAX_LENGTH);
-        advanceWord();
+        kata_toString(kata_current, content, CONTENT_MAX_LENGTH);
+        kata_advance();
 
         char tsbuf[25];
-        copyWordToString(currentWord, tsbuf, sizeof(tsbuf));
+        kata_toString(kata_current, tsbuf, sizeof(tsbuf));
         TimeStamp ts = timeStamp_fromString(tsbuf);
-        advanceWord();
+        kata_advance();
 
-        int upvotes = wordToInt(currentWord);
-        advanceWord();
+        int upvotes = kata_toInteger(kata_current);
+        kata_advance();
 
-        int downvotes = wordToInt(currentWord);
+        int downvotes = kata_toInteger(kata_current);
 
         if (post_id >= 0 && post_id < POST_MAX_ID) {
             Post *p = post_create(postList, post_id, subgroddit_id, author_id, ts);
@@ -112,53 +112,53 @@ void parsePostCSV(const char *filename, Post *postList[]) {
                 list_insertLast(sg->posts, p);
             }
                 }
-        startWord();
+        kata_start();
     }
 }
 
 void parseCommentCSV(const char *filename, Post *postList[]) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     // Skip header
-    startWord(); 
-    advanceWord(); 
-    advanceWord();
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord();
-    advanceWord();
+    kata_start(); 
+    kata_advance(); 
+    kata_advance();
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance();
+    kata_advance();
 
     while (!EOP) {
-        int comment_id = wordToInt(currentWord);
-        advanceWord();
+        int comment_id = kata_toInteger(kata_current);
+        kata_advance();
 
         char post_id_buf[10];
-        copyWordToString(currentWord, post_id_buf, sizeof(post_id_buf));
+        kata_toString(kata_current, post_id_buf, sizeof(post_id_buf));
         int post_id = 0;
         for (int i = 1; post_id_buf[i] != '\0'; i++)
             post_id = post_id * 10 + (post_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char author_id_buf[10];
-        copyWordToString(currentWord, author_id_buf, sizeof(author_id_buf));
+        kata_toString(kata_current, author_id_buf, sizeof(author_id_buf));
         int author_id = 0;
         for (int i = 4; author_id_buf[i] != '\0'; i++)
             author_id = author_id * 10 + (author_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
-        int parent_comment_id = wordToInt(currentWord);
-        advanceWord();
+        int parent_comment_id = kata_toInteger(kata_current);
+        kata_advance();
 
         char content[COMMENT_MAX_LENGTH];
-        copyWordToString(currentWord, content, COMMENT_MAX_LENGTH);
-        advanceWord();
+        kata_toString(kata_current, content, COMMENT_MAX_LENGTH);
+        kata_advance();
 
-        int upvotes = wordToInt(currentWord);
-        advanceWord();
+        int upvotes = kata_toInteger(kata_current);
+        kata_advance();
 
-        int downvotes = wordToInt(currentWord);
+        int downvotes = kata_toInteger(kata_current);
 
         // Buat comment dan masukkan ke post terkait
         Post *parentPost = post_getById(postList, post_id);
@@ -175,36 +175,36 @@ void parseCommentCSV(const char *filename, Post *postList[]) {
                 } 
             }
         }
-        startWord();
+        kata_start();
     }
 }
 
 void parseVotingCSV(const char *filename, Post *postList[]) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     // Skip header
-    startWord(); 
-    advanceWord(); 
-    advanceWord(); 
-    advanceWord();
-    advanceWord();
+    kata_start(); 
+    kata_advance(); 
+    kata_advance(); 
+    kata_advance();
+    kata_advance();
 
     while (!EOP) {
         char user_id_buf[10];
-        copyWordToString(currentWord, user_id_buf, sizeof(user_id_buf));
+        kata_toString(kata_current, user_id_buf, sizeof(user_id_buf));
         int user_id = 0;
         for (int i = 4; user_id_buf[i] != '\0'; i++)
             user_id = user_id * 10 + (user_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char target_type_buf[10];
-        copyWordToString(currentWord, target_type_buf, sizeof(target_type_buf));
+        kata_toString(kata_current, target_type_buf, sizeof(target_type_buf));
         VoteTarget target = (str_compare(target_type_buf, "POST") == 0) ? POST : COMMENT;
-        advanceWord();
+        kata_advance();
 
         char target_id_buf[10];
-        copyWordToString(currentWord, target_id_buf, sizeof(target_id_buf));
+        kata_toString(kata_current, target_id_buf, sizeof(target_id_buf));
         int target_id = 0;
         if (target == POST) {
             for (int i = 1; target_id_buf[i] != '\0'; i++)
@@ -216,10 +216,10 @@ void parseVotingCSV(const char *filename, Post *postList[]) {
                 i++;
             }
         }
-        advanceWord();
+        kata_advance();
 
         char vote_type_buf[10];
-        copyWordToString(currentWord, vote_type_buf, sizeof(vote_type_buf));
+        kata_toString(kata_current, vote_type_buf, sizeof(vote_type_buf));
         VoteType type = (str_compare(vote_type_buf, "UPVOTE") == 0) ? UPVOTE : DOWNVOTE;
 
 
@@ -247,63 +247,63 @@ void parseVotingCSV(const char *filename, Post *postList[]) {
                 printf("WARNING: Comment ID %d not found for vote\n", target_id);
             }
         }
-        startWord();
+        kata_start();
     }
 }
 
 void parseSocialCSV(const char *filename, Social *social) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     // Skip header
-    startWord(); // user_id
-    advanceWord();
-    advanceWord();
+    kata_start(); // user_id
+    kata_advance();
+    kata_advance();
 
     while (!EOP) {
         char user_id_buf[16];
-        copyWordToString(currentWord, user_id_buf, sizeof(user_id_buf));
+        kata_toString(kata_current, user_id_buf, sizeof(user_id_buf));
         int user_id = 0;
         for (int i = 4; user_id_buf[i] != '\0'; i++)
             user_id = user_id * 10 + (user_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char following_id_buf[16];
-        copyWordToString(currentWord, following_id_buf, sizeof(following_id_buf));
+        kata_toString(kata_current, following_id_buf, sizeof(following_id_buf));
         int following_id = 0;
         for (int i = 4; following_id_buf[i] != '\0'; i++)
             following_id = following_id * 10 + (following_id_buf[i] - '0');
 
         // Tambahkan hubungan sosial
         social_follow(social, user_id, following_id);
-        startWord();
+        kata_start();
     }
 }
 
 void parseSubgrodditCSV(const char *filename, Subgroddit *subgrodditList[]) {
-    startCharacter(filename);
-    setCSVMode(true);
+    karakter_start(filename);
+    kata_setCSVMode(true);
 
     // Skip header
-    startWord();
-    advanceWord(); 
-    advanceWord();
+    kata_start();
+    kata_advance(); 
+    kata_advance();
 
     while (!EOP) {
         char sub_id_buf[10];
-        copyWordToString(currentWord, sub_id_buf, sizeof(sub_id_buf));
+        kata_toString(kata_current, sub_id_buf, sizeof(sub_id_buf));
         int sub_id = 0;
         for (int i = 1; sub_id_buf[i] != '\0'; i++)
             sub_id = sub_id * 10 + (sub_id_buf[i] - '0');
-        advanceWord();
+        kata_advance();
 
         char name[MAX_NAME_LENGTH];
-        copyWordToString(currentWord, name, MAX_NAME_LENGTH);
+        kata_toString(kata_current, name, MAX_NAME_LENGTH);
 
         if (sub_id >= 0 && sub_id < MAX_SUB_ID) {
             subgroddit_create(subgrodditList, sub_id, name);
         }
 
-        startWord();
+        kata_start();
     }
 }

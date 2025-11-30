@@ -1,12 +1,10 @@
 #ifndef CLI_PARSER_H
 #define CLI_PARSER_H
 
-#define MAX_COMMAND 1024
+void cli_getCommand(char *output, int *commandLength);
 
-void getCommand(char *command, int *commandLength);
+void cli_getInput(char *output, int maxLen);
 
-void getInput(char *command, int maxLen);
-
-void getWord(char *command, int X, char *word);
+void cli_getKata(char *output, int x, char *word);
 
 #endif

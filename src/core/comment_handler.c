@@ -104,8 +104,8 @@ void handleComment(char *command, int commandLength) {
 
     char postIdToken[16] = {0};
     char parentIdToken[16] = {0};
-    getWord(command, 1, postIdToken);
-    getWord(command, 2, parentIdToken);
+    cli_getKata(command, 1, postIdToken);
+    cli_getKata(command, 2, parentIdToken);
 
     int postId = 0;
     if (!parsePostId(postIdToken, &postId)) {
@@ -136,7 +136,7 @@ void handleComment(char *command, int commandLength) {
 
     char content[COMMENT_MAX_LENGTH];
     printf("Masukkan isi komentar: ");
-    getInput(content, COMMENT_MAX_LENGTH);
+    cli_getInput(content, COMMENT_MAX_LENGTH);
     if (str_length(content) == 0) {
         printf("Komentar tidak boleh kosong.\n");
         return;
@@ -177,8 +177,8 @@ void handleDeleteComment(char *command, int commandLength) {
 
     char postIdToken[16] = {0};
     char commentIdToken[16] = {0};
-    getWord(command, 1, postIdToken);
-    getWord(command, 2, commentIdToken);
+    cli_getKata(command, 1, postIdToken);
+    cli_getKata(command, 2, commentIdToken);
 
     int postId = 0;
     if (!parsePostId(postIdToken, &postId)) {

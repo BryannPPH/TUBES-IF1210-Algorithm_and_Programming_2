@@ -1,52 +1,50 @@
 #include "mesin_karakter.h"
 
-char currentChar;
+char karakter_current;
+
 boolean EOP;
 
-FILE *pita = NULL;
+FILE *file_pita = NULL;
+
 static int retval;
 
-void startCharacter(const char *filename)
-{
-    if (pita != NULL && pita != stdin)
-    {
-        // fclose(pita);
-    }
-
-    if (filename == NULL)
-    {
-        pita = stdin;
-    }
-    else
-    {
-        pita = fopen(filename, "r");
-        if (pita == NULL)
-        {
+void karakter_start(const char *filename) {
+    if (filename == NULL) {
+        file_pita = stdin;
+    } else {
+        file_pita = fopen(filename, "r");
+        if (file_pita == NULL) {
             printf("Gabisa buka %s\n", filename);
 
-            currentChar = MARK;
+            karakter_current = MARK;
             EOP = true;
-            pita = stdin;
+            file_pita = stdin;
             return;
         }
     }
 
-    advanceCharacter();
+    karakter_advance();
 }
 
-void advanceCharacter()
-{
-    retval = fscanf(pita, "%c", &currentChar);
+void karakter_advance() {
+    retval = fscanf(file_pita, "%c", &karakter_current);
 
-    if (retval == EOF)
-    {
-        currentChar = MARK;
+    if (retval == EOF) {
+        karakter_current = MARK;
     }
 
-    EOP = (currentChar == MARK);
+    EOP = (karakter_current == MARK);
 
-    if (EOP && pita != stdin)
-    {
-        fclose(pita);
+    if (EOP && file_pita != stdin) {
+        fclose(file_pita);
     }
+}
+
+
+boolean karakter_isBlank(char c) {
+    return (c == SPACE || c == TAB || c == NEWLINE);
+}
+
+boolean karakter_isDelimiter(char c) {
+    return (c == COMMA || c == NEWLINE);
 }

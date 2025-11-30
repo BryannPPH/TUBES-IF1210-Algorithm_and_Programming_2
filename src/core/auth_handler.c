@@ -72,7 +72,7 @@ void auth_handleRegister(User **userList) {
     printf("6. Selalu akhiri input dengan \";\"\n\n");
     
     printf("Masukkan username: ");
-    getInput(username, sizeof(username));
+    cli_getInput(username, sizeof(username));
     if (!auth_validateUsername(username)) {
         return;
     }
@@ -82,13 +82,13 @@ void auth_handleRegister(User **userList) {
     }
 
     printf("Masukkan password: ");
-    getInput(password, sizeof(password));
+    cli_getInput(password, sizeof(password));
     if (!auth_validatePassword(password)) {
         return;
     }
 
     printf("Konfirmasi password: ");
-    getInput(passwordConfirm, sizeof(passwordConfirm));
+    cli_getInput(passwordConfirm, sizeof(passwordConfirm));
     if (str_compare(password, passwordConfirm) != 0) {
         printf("Password dan konfirmasi password tidak sesuai.\n");
         return;
@@ -114,10 +114,10 @@ void auth_handleLogin(User **userList) {
     char password[PASSWORD_MAX_LENGTH];
 
     printf("Masukkan username: ");
-    getInput(username, sizeof(username));
+    cli_getInput(username, sizeof(username));
 
     printf("Masukkan password: ");
-    getInput(password, sizeof(password));
+    cli_getInput(password, sizeof(password));
 
     User *user = user_getByUsername(userList, username);
     if (user == NULL || str_compare(user->password, password) != 0) {

@@ -5,13 +5,24 @@
 #include "boolean.h"
 
 #define MARK ';'
+#define COMMA ','
+#define SPACE ' '
+#define TAB '\t'
+#define NEWLINE '\n'
+#define ENDSTRING '\0'
 
-extern char currentChar;
+extern char karakter_current;
+
 extern boolean EOP;
-extern FILE *pita;
 
-void startCharacter(const char *filename);
+extern FILE *file_pita;
 
-void advanceCharacter();
+void karakter_start(const char *file_name);
+
+void karakter_advance();
+
+boolean karakter_isBlank(char c);
+
+boolean karakter_isDelimiter(char c);
 
 #endif

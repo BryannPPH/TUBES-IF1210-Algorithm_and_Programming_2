@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
         initializeData(argv[1]);
     }
 
-    char command[MAX_COMMAND];
+    char command[MAX_INPUT];
     printData();
     printTitle();
 
@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
         int commandLength = 0;
         printf(YELLOW ">> ");
 
-        getCommand(command, &commandLength);
+        cli_getCommand(command, &commandLength);
 
         printf(RESET);
 
