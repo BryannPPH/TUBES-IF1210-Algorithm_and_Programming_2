@@ -125,7 +125,7 @@ void parsePostCSV(const char *filename) {
             if (sg != NULL) {
                 list_insertLast(sg->posts, p);
             }
-                }
+        }
         kata_start();
     }
 }

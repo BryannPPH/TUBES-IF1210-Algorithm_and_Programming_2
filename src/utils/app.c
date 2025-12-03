@@ -4,6 +4,7 @@
 
 #include "mesin_kata.h"
 #include "subgroddit.h"
+#include "post.h"
 
 #include "auth_handler.h"
 #include "comment_handler.h"
@@ -12,6 +13,7 @@
 #include "subgroddit_handler.h"
 #include "vote_handler.h"
 #include "feed_handler.h"
+#include "search_handler.h"
 
 #include "cli_parser.h"
 #include "csv_parser.h"
@@ -534,6 +536,66 @@ void app_handleCommand(char *args, int argsCount) {
         }
         
         feed_handleShow(mode, limit);
+    }
+
+    // SEARCH COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "SEARCH_USER") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_USER <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_USER %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handleUser(prefix);
+    }
+
+    else if (str_compare(mainCommand, "SEARCH_POST") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_POST <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_POST %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handlePost(prefix);
+    }
+
+    else if (str_compare(mainCommand, "SEARCH_SUBGRODDIT") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_SUBGRODDIT <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_SUBGRODDIT %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handleSubgroddit(prefix);
     }
 
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {

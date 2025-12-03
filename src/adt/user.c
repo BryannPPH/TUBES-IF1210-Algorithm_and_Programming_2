@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "string_utils.h"
+#include "search_handler.h"
 
 User *userList[MAX_USER_ID] = { NULL };
 
@@ -17,6 +18,9 @@ User *user_create(User **userList, int id, char *username, char *password, TimeS
     newUser->created_at = created_at;
     newUser->karma = karma;
     userList[id] = newUser;
+    
+    search_indexUser(username, newUser);
+    
     return newUser;
 }
 

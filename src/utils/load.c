@@ -18,6 +18,7 @@
 #include "subgroddit.h"
 
 #include "string_utils.h"
+#include "search_handler.h"
 
 
 void loadHandler() {
@@ -55,6 +56,9 @@ void loadHandler() {
     printf("Mohon tunggu...\n1...\n2...\n3...\n");
 
     clearAllData();
+    
+    // Initialize search engine
+    search_init();
 
     load(path);
 
@@ -85,4 +89,7 @@ void clearAllData(){
             socialList.matrix[i][j] = false;
         }
     }
+    
+    // Clear search engine
+    search_destroy();
 }

@@ -8,6 +8,7 @@
 
 #include "csv_parser.h"
 #include "string_utils.h"
+#include "search_handler.h"
 
 Post *postList[POST_MAX_ID] = { NULL };
 
@@ -109,6 +110,8 @@ void post_addContent(Post *post, char *title, char *content, int upvotes, int do
     str_copy(post->content, content, CONTENT_MAX_LENGTH);
     post->upvotes = upvotes;
     post->downvotes = downvotes;
+    
+    search_indexPost(title, post);
 }
 
 void post_addVote(Post *post, int user_id, VoteType type) {
