@@ -11,6 +11,7 @@
 #include "social_handler.h"
 #include "subgroddit_handler.h"
 #include "vote_handler.h"
+#include "feed_handler.h"
 
 #include "cli_parser.h"
 #include "csv_parser.h"
@@ -498,6 +499,41 @@ void app_handleCommand(char *args, int argsCount) {
         char username[USERNAME_MAX_LENGTH];
         cli_getKata(args, 1, username);
         social_handleViewFollowing(username);
+    }
+
+    // FEED COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "SHOW_FEED") == 0) {
+        if (argsCount < 2 || argsCount > 3) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sSHOW_FEED <LATEST/NEWEST> [LIMIT]%s'?\n", YELLOW, RESET);
+            return;
+        }
+        
+        char mode[10];
+        cli_getKata(args, 1, mode);
+        
+        if (str_compare(mode, "LATEST") != 0 && str_compare(mode, "NEWEST") != 0) {
+            printf(RED "Mode tidak valid. Gunakan LATEST atau NEWEST.\n" RESET);
+            return;
+        }
+        
+        int limit = 0;
+        if (argsCount == 3) {
+            char limitStr[10];
+            cli_getKata(args, 2, limitStr);
+            
+            for (int i = 0; limitStr[i] != '\0'; i++) {
+                if (limitStr[i] < '0' || limitStr[i] > '9') {
+                    printf(RED "LIMIT harus berupa angka.\n" RESET);
+                    return;
+                }
+                limit = limit * 10 + (limitStr[i] - '0');
+            }
+        }
+        
+        feed_handleShow(mode, limit);
     }
 
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
