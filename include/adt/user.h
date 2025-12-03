@@ -61,4 +61,10 @@ User *user_getByUsername(User **userList, char *username);
  */
 User *user_getById(User **userList, int id);
 
+/**
+ * @brief Menghapus user dari memori dan membersihkan slot di userList.
+ * @param user_id ID user yang ingin dihapus.
+ */
+void user_delete(int user_id);
+
 #endif

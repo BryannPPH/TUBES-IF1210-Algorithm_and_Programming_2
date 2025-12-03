@@ -17,6 +17,7 @@
 #include "save.h"
 #include "string_utils.h"
 #include "user_interface.h"
+#include "load.h"
 
 boolean run = true;
 
@@ -501,6 +502,15 @@ void app_handleCommand(char *args, int argsCount) {
 
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
         saveDataHandler();
+    }
+
+    else if (str_compare(mainCommand, "LOAD") == 0) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sLOAD%s'?\n", YELLOW, RESET);
+            return;
+        }
+        loadHandler();
     }
     
     else {

@@ -20,7 +20,7 @@ User *user_create(User **userList, int id, char *username, char *password, TimeS
     return newUser;
 }
 
-void user_delete(User **userList, int id) {
+void user_delete(int id) {
     if (userList[id] != NULL) {
         free(userList[id]);
         userList[id] = NULL;

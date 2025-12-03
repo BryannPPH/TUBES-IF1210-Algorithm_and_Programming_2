@@ -11,7 +11,7 @@
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        load("data/sample1");
+        load("data/sample2");
     } else {
         load(argv[1]);
     }

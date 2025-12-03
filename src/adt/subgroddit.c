@@ -63,3 +63,18 @@ Subgroddit *subgroddit_getById(int id) {
     }
     return NULL;
 }
+
+void subgroddit_delete(int subgroddit_id) {
+    if (subgrodditList[subgroddit_id] == NULL){
+        return;
+    }
+
+    Subgroddit *sg = subgrodditList[subgroddit_id];
+
+    if (sg->posts != NULL) {
+        list_delete(sg->posts);
+    }
+
+    free(sg);
+    subgrodditList[subgroddit_id] = NULL;
+}

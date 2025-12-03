@@ -65,4 +65,10 @@ Subgroddit *subgroddit_getByName(char *name);
  */
 Subgroddit *subgroddit_getById(int id);
 
+/**
+ * @brief Menghapus Subgroddit dari memori dan membersihkan slot di subgrodditList.
+ * @param subgroddit_id ID Subgroddit yang ingin dihapus.
+ */
+void subgroddit_delete(int subgroddit_id);
+
 #endif
