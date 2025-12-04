@@ -323,6 +323,8 @@ void parseSubgrodditCSV(const char *filename) {
 }
 
 void load(const char *folderName) {
+    isParsingData = true;
+    
     char pathUser[256];
     snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
     parseUserCSV(pathUser);

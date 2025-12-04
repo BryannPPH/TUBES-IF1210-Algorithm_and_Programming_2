@@ -14,6 +14,7 @@
 #include "vote_handler.h"
 #include "feed_handler.h"
 #include "search_handler.h"
+#include "recommendation_handler.h"
 
 #include "cli_parser.h"
 #include "csv_parser.h"
@@ -596,6 +597,18 @@ void app_handleCommand(char *args, int argsCount) {
         char prefix[256];
         cli_getKata(args, 1, prefix);
         search_handleSubgroddit(prefix);
+    }
+
+    // RECOMMENDATION COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "FRIEND_RECOMMENDATION") == 0) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sFRIEND_RECOMMENDATION%s'?\n", YELLOW, RESET);
+            return;
+        }
+        recommendation_handleFriendRecommendation();
     }
 
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
