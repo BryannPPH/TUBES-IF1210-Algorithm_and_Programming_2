@@ -1,21 +1,21 @@
 post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes
-P001,S001,USER001,Eksperimen BFS vs DFS,"Baru selesai benchmark BFS vs DFS
+P001,S001,USER001,"Eksperimen BFS vs DFS","Baru selesai benchmark BFS vs DFS
 Hasilnya: BFS unggul di graf dangkal, DFS menang di jalur dalam.",2025-11-04 08:00:00,8,3
-P002,S002,USER007,Refactor Modul CLI,Pipeline parsing flag akhirnya rapi dan gampang dites.,2025-11-04 10:15:00,7,2
-P003,S005,USER009,Meme Pointer Favorit,Share meme pointer paling relate versi kalian dong.,2025-11-04 11:30:00,7,2
-P004,S003,USER010,Cerita Interview Groddit,Aku baru selesai interview onsite dan deg-degan banget.,2025-11-04 13:45:00,6,1
-P005,S001,USER003,Optimasi Dijkstra untuk Graf Kota,Lagi coba trimming edge supaya preprocessing ringan.,2025-11-04 16:20:00,8,3
-P006,S004,USER004,Shower Thought: Stack vs Queue,Kenapa antrean di kantin lebih cocok disebut stack?,2025-11-04 18:05:00,5,1
-P007,S006,USER011,Checklist Desain Sistem,Bikin checklist supaya review desain nggak kelewat hal krusial.,2025-11-04 20:40:00,8,1
-P008,S002,USER012,Tracing Race Condition Worker Pool,Butuh tips debugging race condition di worker pool multi-OS.,2025-11-04 22:10:00,8,3
-P009,S007,USER006,Kernel Panic Chronicles,"Kernel panic semalam bikin server restart mendadak.
+P002,S002,USER007,"Refactor Modul CLI","Pipeline parsing flag akhirnya rapi dan gampang dites.",2025-11-04 10:15:00,7,2
+P003,S005,USER009,"Meme Pointer Favorit","Share meme pointer paling relate versi kalian dong.",2025-11-04 11:30:00,7,2
+P004,S003,USER010,"Cerita Interview Groddit","Aku baru selesai interview onsite dan deg-degan banget.",2025-11-04 13:45:00,6,1
+P005,S001,USER003,"Optimasi Dijkstra untuk Graf Kota","Lagi coba trimming edge supaya preprocessing ringan.",2025-11-04 16:20:00,8,3
+P006,S004,USER004,"Shower Thought: Stack vs Queue","Kenapa antrean di kantin lebih cocok disebut stack?",2025-11-04 18:05:00,5,1
+P007,S006,USER011,"Checklist Desain Sistem","Bikin checklist supaya review desain nggak kelewat hal krusial.",2025-11-04 20:40:00,8,1
+P008,S002,USER012,"Tracing Race Condition Worker Pool","Butuh tips debugging race condition di worker pool multi-OS.",2025-11-04 22:10:00,8,3
+P009,S007,USER006,"Kernel Panic Chronicles","Kernel panic semalam bikin server restart mendadak.
 Log penuh trace driver GPU custom.
 Ada yang pernah ngalamin serupa?",2025-11-05 00:15:00,5,6
-P010,S002,USER005,Script Otomasi Deploy,"Tulisan ini rangkum arsitektur script deploy internal.
+P010,S002,USER005,"Script Otomasi Deploy","Tulisan ini rangkum arsitektur script deploy internal.
 Masih banyak TODO, tapi pipeline sudah lintas environment.",2025-11-05 08:30:00,4,7
-P011,S004,USER008,Eksperimen tmux vs screen,"Aku migrasi dari screen ke tmux selama sepekan.
+P011,S004,USER008,"Eksperimen tmux vs screen","Aku migrasi dari screen ke tmux selama sepekan.
 Berbagi plugin, keybinding, dan pain pointnya di sini.",2025-11-05 11:05:00,6,2
-P012,S003,USER004,Curhat Diterima Magang,"Baru dapat kabar diterima magang Groddit Labs!
+P012,S003,USER004,"Curhat Diterima Magang","Baru dapat kabar diterima magang Groddit Labs!
 Tanya dong soal ekspektasi minggu pertama dan lifehack-nya.",2025-11-05 15:45:00,7,2
-P013,S006,USER010,Checklist Observability,"Aku susun checklist observability buat service baru.
+P013,S006,USER010,"Checklist Observability","Aku susun checklist observability buat service baru.
 Isinya metrics, tracing, logging, alerting, plus runbook.",2025-11-05 18:20:00,5,4

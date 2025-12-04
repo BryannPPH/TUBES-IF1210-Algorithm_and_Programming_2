@@ -4,6 +4,7 @@
 
 #include "mesin_kata.h"
 #include "subgroddit.h"
+#include "post.h"
 
 #include "auth_handler.h"
 #include "comment_handler.h"
@@ -11,12 +12,16 @@
 #include "social_handler.h"
 #include "subgroddit_handler.h"
 #include "vote_handler.h"
+#include "feed_handler.h"
+#include "search_handler.h"
+#include "recommendation_handler.h"
 
 #include "cli_parser.h"
 #include "csv_parser.h"
 #include "save.h"
 #include "string_utils.h"
 #include "user_interface.h"
+#include "load.h"
 
 boolean run = true;
 
@@ -499,8 +504,124 @@ void app_handleCommand(char *args, int argsCount) {
         social_handleViewFollowing(username);
     }
 
+    // FEED COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "SHOW_FEED") == 0) {
+        if (argsCount < 2 || argsCount > 3) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sSHOW_FEED <LATEST/NEWEST> [LIMIT]%s'?\n", YELLOW, RESET);
+            return;
+        }
+        
+        char mode[10];
+        cli_getKata(args, 1, mode);
+        
+        if (str_compare(mode, "LATEST") != 0 && str_compare(mode, "NEWEST") != 0) {
+            printf(RED "Mode tidak valid. Gunakan LATEST atau NEWEST.\n" RESET);
+            return;
+        }
+        
+        int limit = 0;
+        if (argsCount == 3) {
+            char limitStr[10];
+            cli_getKata(args, 2, limitStr);
+            
+            for (int i = 0; limitStr[i] != '\0'; i++) {
+                if (limitStr[i] < '0' || limitStr[i] > '9') {
+                    printf(RED "LIMIT harus berupa angka.\n" RESET);
+                    return;
+                }
+                limit = limit * 10 + (limitStr[i] - '0');
+            }
+        }
+        
+        feed_handleShow(mode, limit);
+    }
+
+    // SEARCH COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "SEARCH_USER") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_USER <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_USER %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handleUser(prefix);
+    }
+
+    else if (str_compare(mainCommand, "SEARCH_POST") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_POST <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_POST %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handlePost(prefix);
+    }
+
+    else if (str_compare(mainCommand, "SEARCH_SUBGRODDIT") == 0) {
+        if (argsCount != 2) {
+            if (argsCount == 1) {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                printf("Apakah maksudmu '%sSEARCH_SUBGRODDIT <prefix>%s'?\n", YELLOW, RESET);
+            } else {
+                printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+                char tempPrefix[256];
+                cli_getKata(args, 1, tempPrefix);
+                printf("Apakah maksudmu '%sSEARCH_SUBGRODDIT %s%s'?\n", YELLOW, tempPrefix, RESET);
+            }
+            return;
+        }
+
+        char prefix[256];
+        cli_getKata(args, 1, prefix);
+        search_handleSubgroddit(prefix);
+    }
+
+    // RECOMMENDATION COMMANDS
+    // --------------------------------------------------
+
+    else if (str_compare(mainCommand, "FRIEND_RECOMMENDATION") == 0) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sFRIEND_RECOMMENDATION%s'?\n", YELLOW, RESET);
+            return;
+        }
+        recommendation_handleFriendRecommendation();
+    }
+
     else if ((str_compare(mainCommand, "SAVE") == 0) && argsCount == 1) {
         saveDataHandler();
+    }
+
+    else if (str_compare(mainCommand, "LOAD") == 0) {
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sLOAD%s'?\n", YELLOW, RESET);
+            return;
+        }
+        loadHandler();
     }
     
     else {

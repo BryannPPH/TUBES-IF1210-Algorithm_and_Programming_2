@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "string_utils.h"
+#include "search_handler.h"
 
 Subgroddit *subgrodditList[MAX_SUB_ID] = { NULL };
 
@@ -24,6 +25,9 @@ Subgroddit *subgroddit_create(int id, char *name) {
     }
 
     subgrodditList[id] = newSubgroddit;
+
+    search_indexSubgroddit(name, newSubgroddit);
+
     return newSubgroddit;
 }
 
@@ -62,4 +66,19 @@ Subgroddit *subgroddit_getById(int id) {
         return subgrodditList[id];
     }
     return NULL;
+}
+
+void subgroddit_delete(int subgroddit_id) {
+    if (subgrodditList[subgroddit_id] == NULL){
+        return;
+    }
+
+    Subgroddit *sg = subgrodditList[subgroddit_id];
+
+    if (sg->posts != NULL) {
+        list_delete(sg->posts);
+    }
+
+    free(sg);
+    subgrodditList[subgroddit_id] = NULL;
 }

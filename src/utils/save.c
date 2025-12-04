@@ -12,6 +12,7 @@
 #include "user.h"
 
 #include "string_utils.h"
+#include "cli_parser.h"
 
 int createDirectory(const char *path) {
 #ifdef _WIN32
@@ -164,7 +165,8 @@ void saveData(const char *folderName) {
 void saveDataHandler() {
     char folderName[256];
     printf("Masukkan nama folder penyimpanan: ");
-    scanf("%255s", folderName);
+    
+    cli_getInput(folderName, sizeof(folderName));
 
     char path[300];
     snprintf(path, sizeof(path), "data/%s", folderName);

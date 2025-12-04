@@ -8,10 +8,14 @@
 #include "cli_parser.h"
 #include "csv_parser.h"
 #include "user_interface.h"
+#include "search_handler.h"
 
 int main(int argc, char *argv[]) {
+    // Initialize search engine
+    search_init();
+
     if (argc < 2) {
-        load("data/sample1");
+        load("data/sample2");
     } else {
         load(argv[1]);
     }
@@ -33,6 +37,9 @@ int main(int argc, char *argv[]) {
         app_handleCommand(command, commandLength);
         printf("\n");
     }
+
+    // Cleanup
+    search_destroy();
 
     return 0;
 }
