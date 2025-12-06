@@ -2,7 +2,7 @@
 
 # 📝 Description
 
-Proyek ini merupakan tugas besar mata kuliah Algoritma dan Pemrograman 2 di ITB. 
+Proyek ini merupakan tugas besar mata kuliah **Algoritma dan Pemrograman 2 (IF1210)** di Institut Teknologi Bandung (ITB). Aplikasi ini mensimulasikan platform *SubGroddit* dengan berbagai fitur seperti manajemen user, posting, komentar, voting, subgroddit, hingga rekomendasi teman.
 
 # Authors
 
@@ -149,7 +149,7 @@ make clean
 3. Jalankan program dengan salah satu folder dalam /data.
 
 ```bash
-make run-sample1
+make run
 ```
 
 \*contoh: jalankan dengan folder /sample1
