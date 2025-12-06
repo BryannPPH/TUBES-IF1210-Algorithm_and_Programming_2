@@ -17,6 +17,10 @@ extern boolean EOP;
 
 extern FILE *file_pita;
 
+extern boolean isEncrypted;
+
+extern boolean encryptionMode;
+
 /**
  * @brief Memulai pembacaan pita karakter dari berkas tertentu.
  * @param file_name Nama file sumber, atau NULL untuk stdin.
@@ -41,5 +45,9 @@ boolean karakter_isBlank(char c);
  * @return true bila delimiter, false sebaliknya.
  */
 boolean karakter_isDelimiter(char c);
+
+void karakter_start(const char *filename);
+void karakter_startBuffer(const char *buffer);
+
 
 #endif

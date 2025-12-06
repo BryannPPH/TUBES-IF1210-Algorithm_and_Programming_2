@@ -12,6 +12,7 @@
 #include "time_stamp.h"
 #include "user.h"
 #include "voting.h"
+#include "security.h"
 
 #include "string_utils.h"
 
@@ -320,34 +321,4 @@ void parseSubgrodditCSV(const char *filename) {
 
         kata_start();
     }
-}
-
-void load(const char *folderName) {
-    isParsingData = true;
-    
-    char pathUser[256];
-    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
-    parseUserCSV(pathUser);
-
-    char pathSubgroddit[256];
-    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
-    parseSubgrodditCSV(pathSubgroddit);
-
-    char pathPost[256];
-    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
-    parsePostCSV(pathPost);
-
-    char pathComment[256];
-    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
-    parseCommentCSV(pathComment);
-
-    char pathVoting[256];
-    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
-    parseVotingCSV(pathVoting);
-
-    char pathSocial[256];
-    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
-    parseSocialCSV(pathSocial);
-
-    isParsingData = false;
 }

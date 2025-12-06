@@ -4,6 +4,7 @@
 
 #include "auth_handler.h"
 
+#include "load.h"
 #include "app.h"
 #include "cli_parser.h"
 #include "csv_parser.h"
@@ -13,13 +14,8 @@
 int main(int argc, char *argv[]) {
     search_init();
 
-    if (argc < 2) {
-        load("data/sample2");
-    } else {
-        load(argv[1]);
-    }
-
     char command[MAX_INPUT];
+    printf("\n\n\n");
     ui_printTitle();
     ui_printSeparatorFull();
     ui_commandHelper();

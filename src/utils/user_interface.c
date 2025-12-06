@@ -186,7 +186,7 @@ void ui_printUserInfo() {
     for (int i = 0; i < boxWidth; i++) printf("═");
     printf("╗\n");
 
-    char usernameLine[128];
+    char usernameLine[USERNAME_MAX_LENGTH + 20];
     snprintf(usernameLine, sizeof(usernameLine), "Username  : %s", loggedInUser->username);
     int usernameLen = 0;
     while (usernameLine[usernameLen] != '\0') usernameLen++;

@@ -6,6 +6,10 @@ boolean EOP;
 
 FILE *file_pita = NULL;
 
+boolean isEncrypted;
+
+boolean encryptionMode;
+
 static int retval;
 
 void karakter_start(const char *filename) {
@@ -34,6 +38,14 @@ void karakter_advance() {
     }
 
     EOP = (karakter_current == MARK);
+
+    if (karakter_current == MARK && encryptionMode == true) {
+        if (retval == EOF) {
+            EOP = true;
+        } else {
+            EOP = false;
+        }
+    }
 
     if (EOP && file_pita != stdin) {
         fclose(file_pita);

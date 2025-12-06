@@ -5,7 +5,7 @@
 #include "linked_list.h"
 
 #define USERNAME_MAX_LENGTH 256
-#define PASSWORD_MAX_LENGTH 21
+#define PASSWORD_MAX_LENGTH 256
 #define TIME_STAMP_LENGTH 20
 #define MAX_USER_ID 1000
 

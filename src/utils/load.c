@@ -9,6 +9,7 @@
 #include "cli_parser.h"
 #include "csv_parser.h"
 #include "save.h"
+#include "security.h"
 
 
 #include "user.h"
@@ -19,7 +20,6 @@
 
 #include "string_utils.h"
 #include "search_handler.h"
-
 
 void loadHandler() {
     if (loggedInUser != NULL) {
@@ -90,4 +90,53 @@ void clearAllData(){
     }
     
     search_destroy();
+}   
+
+void loadCSV_auto(const char *filepath, void (*parser)(const char *)) {
+    if (!encryptionEnabled) {
+        parser(filepath);
+        return;
+    }
+
+    char *tempPath = security_loadCSV_Decrypted(filepath);
+    if (tempPath == NULL) return;
+
+    parser(tempPath);
+}
+
+void load(const char *folderName) {
+    security_loadConfig(folderName);
+
+    isParsingData = true;
+    
+    char pathUser[256];
+    snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
+    loadCSV_auto(pathUser, parseUserCSV);
+
+    char pathSubgroddit[256];
+    snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
+    loadCSV_auto(pathSubgroddit, parseSubgrodditCSV);
+
+    char pathPost[256];
+    snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
+    loadCSV_auto(pathPost, parsePostCSV);
+
+    char pathComment[256];
+    snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
+    loadCSV_auto(pathComment, parseCommentCSV);
+
+    char pathVoting[256];
+    snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
+    loadCSV_auto(pathVoting, parseVotingCSV);
+
+    char pathSocial[256];
+    snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
+    loadCSV_auto(pathSocial, parseSocialCSV);
+
+    isParsingData = false;
+    if (hashingEnabled) {
+        security_hashAllPlainPasswords();
+    }
+
+    security_cleanupTempDec();
 }
