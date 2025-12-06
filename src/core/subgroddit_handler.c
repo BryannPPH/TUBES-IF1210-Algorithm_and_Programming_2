@@ -11,6 +11,7 @@
 
 #include "auth_handler.h"
 
+#include "color.h"
 #include "string_utils.h"
 #include "user_interface.h"
 
@@ -39,7 +40,7 @@ List *subgroddit_sortPostsByNew(Subgroddit *subgroddit, boolean ascending) {
 // Helper
 void subgroddit_printPosts(List *sortedPosts) {
     if (sortedPosts == NULL || sortedPosts->length == 0) {
-        printf("Belum ada postingan di Subgroddit ini.\n");
+        printf(YELLOW "Belum ada postingan di Subgroddit ini.\n" RESET);
         return;
     }
 
@@ -55,8 +56,9 @@ void subgroddit_printPosts(List *sortedPosts) {
         char ts[20];
         timeStamp_toString(p->created_at, ts);
 
-        printf(BOLD "%02d. [%d] %s\n" RESET, index, p->id, p->title);
-        printf(GREY "    by %s | Created at %s | ↑ %d ↓ %d\n" RESET, author->username, ts, p->upvotes, p->downvotes);
+        printf(WHITE "%02d. " BOLD YELLOW "[%d] " RESET WHITE "%s\n" RESET, index, p->id, p->title);
+        printf(GREY "    oleh " BOLD "%s" RESET GREY " | 📅 %s | " GREEN "↑ %d " RESET GREY "| " RED "↓ %d\n" RESET, 
+               author->username, ts, p->upvotes, p->downvotes);
         index++;
         current = current->next;
     }
@@ -65,20 +67,20 @@ void subgroddit_printPosts(List *sortedPosts) {
 Subgroddit *validateViewArgs(char *name, char *mode, char *order) {
     if (str_compare(mode, "HOT") != 0 && str_compare(mode, "NEW") != 0) {
         printf(RED "Mode %s tidak dikenali!\n" RESET, mode);
-        printf(YELLOW "Gunakan HOT atau NEW sebagai mode yang valid.\n" RESET);
+        printf(MAGENTA "Gunakan HOT atau NEW sebagai mode yang valid.\n" RESET);
         return NULL;
     }
 
     if (str_compare(order, "INCR") != 0 && str_compare(order, "DECR") != 0) {
         printf(RED "Order %s tidak dikenali!\n" RESET, order);
-        printf(YELLOW "Gunakan INCR atau DECR sebagai mode yang valid.\n" RESET);
+        printf(MAGENTA "Gunakan INCR atau DECR sebagai mode yang valid.\n" RESET);
         return NULL;
     }
 
     Subgroddit *hit = subgroddit_getByName(name);
     if (hit == NULL) {
         printf(RED "Subgroddit %s tidak ditemukan!\n" RESET, name);
-        printf(YELLOW "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" RESET);
+        printf(MAGENTA "Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n" RESET);
         return NULL;
     }
 
@@ -109,13 +111,16 @@ void subgroddit_handleView(char *name, char *mode, char *order) {
     const char *icon = sortByHot ? "🔥" : "🕓";
     const char *orderSymbol = orderIncr ? "↑" : "↓";
 
-    ui_printSeparatorHalf();
-    printf("Subgroddit: %s | Sorted %s %s %s\n", target->name, mode, icon, orderSymbol);
-    ui_printSeparatorHalf();
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
+    printf(BOLD "SUBGRODDIT: " MAGENTA "%s" RESET GREY " | Sorted " CYAN "%s %s %s\n" RESET, target->name, mode, icon, orderSymbol);
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
 
     subgroddit_printPosts(sortedPosts);
 
-    if (sortedPosts != NULL) printf(MAGENTA "\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n" RESET);
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
+    if (sortedPosts != NULL && sortedPosts->length > 0) {
+        printf(MAGENTA "Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n" RESET);
+    }
 }
 
 void subgroddit_handleCreate(char *name) {
@@ -124,8 +129,8 @@ void subgroddit_handleCreate(char *name) {
         return;
     }
 
-    if (subgroddit_isFull(subgrodditList)) {
-        printf(RED "Mohon maaf, database Subgroddit sudah penuh\n" RESET);
+    if (subgroddit_isFull()) {
+        printf(RED "Mohon maaf, database Subgroddit sudah penuh.\n" RESET);
         return;
     }
 
@@ -135,12 +140,13 @@ void subgroddit_handleCreate(char *name) {
     }
 
     if (!subgroddit_nameAvailable(name)) {
-        printf(RED "Subgroddit %s sudah ada!\nGunakan nama lain untuk Subgroddit baru\n" RESET, name);
+        printf(RED "Subgroddit %s sudah ada!\n" RESET, name);
+        printf(MAGENTA "Gunakan nama lain untuk Subgroddit baru.\n" RESET);
         return;
     }
 
     int id = subgroddit_availableId();
     subgroddit_create(id, name);
-    printf(GREEN "Subgroddit %s berhasil dibuat!\n", name);
-    printf("Gunakan perintah POST untuk membuat postingan di Subgroddit ini.\n" RESET);
+    printf(GREEN  "Subgroddit " BOLD "%s" RESET GREEN " berhasil dibuat!\n" RESET, name);
+    printf(MAGENTA "Gunakan perintah POST untuk membuat postingan di Subgroddit ini.\n" RESET);
 }

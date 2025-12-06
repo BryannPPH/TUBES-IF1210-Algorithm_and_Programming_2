@@ -15,4 +15,6 @@ void ui_printSeparatorHalf();
 
 void ui_printSeparator(int width);
 
+void ui_printUserInfo();
+
 #endif

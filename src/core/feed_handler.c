@@ -10,6 +10,7 @@
 #include "time_stamp.h"
 
 #include "auth_handler.h"
+#include "color.h"
 #include "string_utils.h"
 #include "user_interface.h"
 
@@ -67,16 +68,17 @@ void feed_handleShow(const char *mode, int limit) {
     
     List *filteredPosts = feed_filterPostsFromFollowing();
     
-    ui_printSeparatorFull();
-    printf("📰  Feed: %s (sorted by %s — %s first)\n", 
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
+    printf(BOLD "📰 FEED: " YELLOW "%s" RESET GREY " (sorted by %s — %s first)\n" RESET, 
            loggedInUser->username, 
            mode,
            isLatest ? "newest" : "oldest");
-    ui_printSeparatorFull();
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
     
     if (filteredPosts == NULL || filteredPosts->length == 0) {
-        printf("Feed kosong. Kamu belum mengikuti siapa pun.\n");
-        ui_printSeparatorFull();
+        printf(YELLOW "Feed kosong. Kamu belum mengikuti siapa pun.\n" RESET);
+        printf(MAGENTA "💡 Gunakan FOLLOW <username> untuk mengikuti user lain.\n" RESET);
+        printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
         if (filteredPosts != NULL) {
             list_delete(filteredPosts);
         }
@@ -106,16 +108,17 @@ void feed_handleShow(const char *mode, int limit) {
         char tsBuf[TIME_STAMP_LENGTH];
         timeStamp_toString(post->created_at, tsBuf);
         
-        printf("%d. [P%03d] %s (%s) - oleh %s\n", 
+        printf(WHITE "%d. " BOLD YELLOW "[P%03d] " RESET WHITE "%s\n" RESET, 
                i, 
                post->id, 
-               post->title, 
+               post->title);
+        printf(GREY "   📅 %s | oleh " BOLD "%s\n" RESET,
                tsBuf,
                author ? author->username : "Unknown");
     }
     
-    ui_printSeparatorFull();
-    printf("\nGunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
+    printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
+    printf(MAGENTA "💡 Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n" RESET);
     
     heap_delete(feedHeap);
     list_delete(filteredPosts);
