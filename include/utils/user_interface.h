@@ -5,6 +5,8 @@
 
 void ui_printTitle();
 
+void ui_commandHelper();
+
 int ui_getWindowWidth();
 
 void ui_printSeparatorFull();

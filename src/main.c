@@ -23,6 +23,8 @@ int main(int argc, char *argv[]) {
     char command[MAX_INPUT];
     ui_printTitle();
     ui_printSeparatorFull();
+    ui_commandHelper();
+    ui_printSeparatorFull();
 
     while (run) {
         int commandLength = 0;
