@@ -15,6 +15,7 @@
 #include "feed_handler.h"
 #include "search_handler.h"
 #include "recommendation_handler.h"
+#include "security.h"
 
 #include "cli_parser.h"
 #include "csv_parser.h"
@@ -624,6 +625,68 @@ void app_handleCommand(char *args, int argsCount) {
         loadHandler();
     }
     
+    // SECURITY COMMANDS
+    // --------------------------------------------------
+    else if (str_compare(mainCommand, "TOGGLE_HASHING") == 0) {
+        if (loggedInUser == NULL) {
+            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
+            return;
+        }
+        
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sTOGGLE_HASHING%s'?\n", YELLOW, RESET);
+            return;
+        }
+        
+        security_toggleHashing();
+    }
+
+    else if (str_compare(mainCommand, "TOGGLE_ENCRYPTION") == 0) {
+        if (loggedInUser == NULL) {
+            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
+            return;
+        }
+        
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sTOGGLE_ENCRYPTION%s'?\n", YELLOW, RESET);
+            return;
+        }
+        
+        security_toggleEncryption();
+    }
+
+    else if (str_compare(mainCommand, "SECURITY_STATUS") == 0) {
+        if (loggedInUser == NULL) {
+            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
+            return;
+        }
+        
+        if (argsCount > 1) {
+            printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
+            printf("Apakah maksudmu '%sSECURITY_STATUS%s'?\n", YELLOW, RESET);
+            return;
+        }
+        
+        printf(CYAN "\n╔═══════════════════════════════════════╗\n");
+        printf("║      GRODDIT SECURITY STATUS          ║\n");
+        printf("╚═══════════════════════════════════════╝\n" RESET);
+        
+        printf("\n  Password Hashing:\n");
+        printf("   Status: %s\n", hashingEnabled ? GREEN "ENABLED" RESET : RED "DISABLED" RESET);
+        printf("   History: %s\n", hashingWasEverEnabled ? 
+               YELLOW "Pernah diaktifkan (tidak bisa dimatikan)" RESET : 
+               "Belum pernah diaktifkan");
+        
+        printf("\n  File Encryption:\n");
+        printf("   Status: %s\n", encryptionEnabled ? GREEN "ENABLED" RESET : RED "DISABLED" RESET);
+        
+        printf("\n  Tips:\n");
+        printf("   - Gunakan '%sTOGGLE_HASHING%s' untuk mengaktifkan hashing\n", YELLOW, RESET);
+        printf("   - Gunakan '%sTOGGLE_ENCRYPTION%s' untuk toggle enkripsi\n", YELLOW, RESET);
+        printf("\n");
+    }
     else {
         printf(RED"Perintah '%s' tidak dikenali.\n"RESET, args);
     }

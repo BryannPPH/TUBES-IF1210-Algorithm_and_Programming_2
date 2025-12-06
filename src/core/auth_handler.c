@@ -10,6 +10,7 @@
 #include "time_stamp.h"
 
 #include "cli_parser.h"
+#include "security.h"
 #include "string_utils.h"
 
 User *loggedInUser = NULL;
@@ -92,8 +93,16 @@ void auth_handleRegister() {
         printf("Password dan konfirmasi password tidak sesuai.\n");
         return;
     }
+    char finalPassword[MAX_HASH_LENGTH];
+    
+    if (hashingEnabled) {
+        security_hashPassword(password, finalPassword);
+        printf("Password akan disimpan dengan aman (hashed).\n");
+    } else {
+        str_copy(finalPassword, password, PASSWORD_MAX_LENGTH);
+    }
 
-    User *newUser = user_create(userList, id, username, password, timeStamp_now(), 0);
+    User *newUser = user_create(userList, id, username, finalPassword, timeStamp_now(), 0);
     if (newUser == NULL) {
         printf("Gagal mendaftarkan user baru.\n");
         return;
@@ -119,7 +128,11 @@ void auth_handleLogin() {
     cli_getInput(password, sizeof(password));
 
     User *user = user_getByUsername(userList, username);
-    if (user == NULL || str_compare(user->password, password) != 0) {
+    if (user == NULL ) {
+        printf("Username atau password salah. Silakan coba lagi.\n");
+        return;
+    }
+    if (!security_verifyPassword(password, user->password)) {
         printf("Username atau password salah. Silakan coba lagi.\n");
         return;
     }

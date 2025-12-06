@@ -10,6 +10,7 @@
 #include "subgroddit.h"
 #include "time_stamp.h"
 #include "user.h"
+#include "security.h"
 
 #include "string_utils.h"
 #include "cli_parser.h"
@@ -25,53 +26,124 @@ int createDirectory(const char *path) {
 static void saveUserCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folderName);
-    FILE *fuser = fopen(path, "w");
-    if (!fuser) return;
-    fprintf(fuser, "user_id,username,password,karma,created_at\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "user_id,username,password,karma,created_at\n");
     for (int i = 0; i < MAX_USER_ID; i++) {
         if (userList[i] == NULL) continue;
         char buf[20];
         timeStamp_toString(userList[i]->created_at, buf);
-        fprintf(fuser, "USER%03d,%s,%s,%d,%s\n", i, userList[i]->username, userList[i]->password, userList[i]->karma, buf);
+        offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                          "USER%03d,%s,%s,%d,%s\n", 
+                          i, userList[i]->username, userList[i]->password, 
+                          userList[i]->karma, buf);
+
     }
-    fclose(fuser);
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb"); 
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        fclose(fuser);
+
+    } 
+    else {
+        FILE *fuser = fopen(path, "w"); 
+        if (!fuser) return;
+        
+        fprintf(fuser, "%s", csvData);
+        fclose(fuser);
+        
+    }
+
 }
 
 static void saveSubgrodditCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/subgroddit.csv", folderName);
-    FILE *fsub = fopen(path, "w");
-    if (!fsub) return;
-    fprintf(fsub, "subgroddit_id,name\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "subgroddit_id,name\n");
     for (int i = 0; i < MAX_SUB_ID; i++) {
         if (subgrodditList[i] == NULL) continue;
-        fprintf(fsub, "S%03d,%s\n", i, subgrodditList[i]->name);
+        offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                          "S%03d,%s\n", i, subgrodditList[i]->name);
     }
-    fclose(fsub);
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb");  // ← Binary mode untuk encrypted
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        fclose(fuser);
+
+        
+    } 
+     else {
+        FILE *f = fopen(path, "w");
+        if (!f) return;
+        fprintf(f, "%s", csvData);
+        fclose(f);
+     }
 }
 
 static void savePostCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/post.csv", folderName);
-    FILE *fpost = fopen(path, "w");
-    if (!fpost) return;
-    fprintf(fpost, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
     for (int i = 0; i < POST_MAX_ID; i++) {
         Post *p = postList[i];
         if (p == NULL) continue;
         char buf[20];
         timeStamp_toString(p->created_at, buf);
-        fprintf(fpost, "P%03d,S%03d,USER%03d,\"%s\",\"%s\",%s,%d,%d\n", i, p->subgroddit_id, p->author_id, p->title, p->content, buf, p->upvotes, p->downvotes);
+        offset += snprintf  (csvData + offset, sizeof(csvData) - offset,"P%03d,S%03d,USER%03d,\"%s\",\"%s\",%s,%d,%d\n", i, p->subgroddit_id, p->author_id, p->title, p->content, buf, p->upvotes, p->downvotes);
     }
-    fclose(fpost);
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb");  
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        fclose(fuser);
+
+        
+    } 
+    else {
+        FILE *f = fopen(path, "w");
+        if (!f) return;
+        fprintf(f, "%s", csvData);
+        fclose(f);
+     }
 }
 
 static void saveCommentCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/comment.csv", folderName);
-    FILE *fcomment = fopen(path, "w");
-    if (!fcomment) return;
-    fprintf(fcomment, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
     for (int i = 0; i < POST_MAX_ID; i++) {
         Post *p = postList[i];
         if (p == NULL) continue;
@@ -83,7 +155,7 @@ static void saveCommentCSV(const char *folderName) {
             while (top > 0) {
                 Node *node = stack[--top];
                 Comment *cc = (Comment *)node->data;
-                fprintf(fcomment, "%d,P%03d,USER%03d,%d,\"%s\",%d,%d\n", cc->id, cc->post_id, cc->author_id, cc->parent_comment_id, cc->content, cc->upvotes, cc->downvotes);
+                offset += snprintf(csvData + offset, sizeof(csvData) - offset, "%d,P%03d,USER%03d,%d,\"%s\",%d,%d\n", cc->id, cc->post_id, cc->author_id, cc->parent_comment_id, cc->content, cc->upvotes, cc->downvotes);
                 Node *rNode = cc->replies ? cc->replies->first : NULL;
                 while (rNode) {
                     stack[top++] = rNode;
@@ -93,22 +165,43 @@ static void saveCommentCSV(const char *folderName) {
             cNode = cNode->next;
         }
     }
-    fclose(fcomment);
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb");  // ← Binary mode untuk encrypted
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        
+        fclose(fuser);
+
+    } 
+    else {
+        FILE *f = fopen(path, "w");
+        if (!f) return;
+        fprintf(f, "%s", csvData);
+        fclose(f);
+     }
 }
 
 static void saveVotingCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/voting.csv", folderName);
-    FILE *fvote = fopen(path, "w");
-    if (!fvote) return;
-    fprintf(fvote, "user_id,target_type,target_id,vote_type\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "user_id,target_type,target_id,vote_type\n");
     for (int i = 0; i < POST_MAX_ID; i++) {
         Post *p = postList[i];
         if (p == NULL) continue;
         Node *vNode = p->votes->first;
         while (vNode) {
             Vote *v = (Vote *)vNode->data;
-            fprintf(fvote, "USER%03d,POST,P%03d,%s\n", v->user_id, v->target_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
+            offset += snprintf(csvData + offset, sizeof(csvData) - offset, "USER%03d,POST,P%03d,%s\n", v->user_id, v->target_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
             vNode = vNode->next;
         }
         Node *cNode = p->comments->first;
@@ -122,7 +215,7 @@ static void saveVotingCSV(const char *folderName) {
                 Node *cvNode = cc->votes ? cc->votes->first : NULL;
                 while (cvNode) {
                     Vote *v = (Vote *)cvNode->data;
-                    fprintf(fvote, "USER%03d,COMMENT,%d,%s\n", v->user_id, v->target_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
+                    offset += snprintf(csvData + offset, sizeof(csvData) - offset, "USER%03d,COMMENT,%d,%s\n", v->user_id, v->target_id, v->type == UPVOTE ? "UPVOTE" : "DOWNVOTE");
                     cvNode = cvNode->next;
                 }
                 Node *rNode = cc->replies ? cc->replies->first : NULL;
@@ -134,26 +227,66 @@ static void saveVotingCSV(const char *folderName) {
             cNode = cNode->next;
         }
     }
-    fclose(fvote);
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb");  // ← Binary mode untuk encrypted
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        fclose(fuser);
+
+        
+    } 
+    else {
+        FILE *f = fopen(path, "w");
+        if (!f) return;
+        fprintf(f, "%s", csvData);
+        fclose(f);
+     }
 }
 
 static void saveSocialCSV(const char *folderName) {
     char path[256];
     snprintf(path, sizeof(path), "%s/social.csv", folderName);
-    FILE *fsocial = fopen(path, "w");
-    if (!fsocial) return;
-    fprintf(fsocial, "user_id,following_id\n");
+    char csvData[100000];
+    int offset = 0;
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
+                       "user_id,following_id\n");
     for (int i = 0; i < MAX_ID; i++) {
         for (int j = 0; j < MAX_ID; j++) {
             if (socialList.matrix[i][j]) {
-                fprintf(fsocial, "USER%03d,USER%03d\n", i, j);
+                offset += snprintf(csvData + offset, sizeof(csvData) - offset, "USER%03d,USER%03d\n", i, j);
             }
         }
     }
-    fclose(fsocial);
-}
+    if (encryptionEnabled) {
+        FILE *fuser = fopen(path, "wb");  // ← Binary mode untuk encrypted
+        if (!fuser) return;
+        
+        int dataLen = str_length(csvData);
+        char *encrypted = (char *)malloc(dataLen);
+        
+        security_encryptBuffer(csvData, dataLen, encrypted);
+        
+        fwrite(encrypted, 1, dataLen, fuser);
+        free(encrypted);
+        
+        fclose(fuser);
+    } 
+    else {
+        FILE *f = fopen(path, "w");
+        if (!f) return;
+        fprintf(f, "%s", csvData);
+        fclose(f);
+     }}
 
 void saveData(const char *folderName) {
+    security_saveConfig(folderName);
     saveUserCSV(folderName);
     saveSubgrodditCSV(folderName);
     savePostCSV(folderName);

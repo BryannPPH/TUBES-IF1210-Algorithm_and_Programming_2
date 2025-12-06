@@ -42,4 +42,8 @@ boolean karakter_isBlank(char c);
  */
 boolean karakter_isDelimiter(char c);
 
+void karakter_start(const char *filename);
+void karakter_startBuffer(const char *buffer);
+
+
 #endif

@@ -12,6 +12,7 @@
 #include "time_stamp.h"
 #include "user.h"
 #include "voting.h"
+#include "security.h"
 
 #include "string_utils.h"
 
@@ -322,35 +323,54 @@ void parseSubgrodditCSV(const char *filename) {
     }
 }
 
+static void loadCSV_auto(const char *filepath, void (*parser)(const char *)) {
+    if (!encryptionEnabled) {
+        parser(filepath);
+        return;
+    }
+
+    char *tempPath = security_loadCSV_Decrypted(filepath);
+    if (tempPath == NULL) return;
+
+    parser(tempPath);
+}
+
 void load(const char *folderName) {
+    security_loadConfig(folderName);
+
     isParsingData = true;
     
     char pathUser[256];
     snprintf(pathUser, sizeof(pathUser), "%s/user.csv", folderName);
-    parseUserCSV(pathUser);
+    loadCSV_auto(pathUser, parseUserCSV);
 
     char pathSubgroddit[256];
     snprintf(pathSubgroddit, sizeof(pathSubgroddit), "%s/subgroddit.csv", folderName);
-    parseSubgrodditCSV(pathSubgroddit);
+    loadCSV_auto(pathSubgroddit, parseSubgrodditCSV);
 
     char pathPost[256];
     snprintf(pathPost, sizeof(pathPost), "%s/post.csv", folderName);
-    parsePostCSV(pathPost);
+    loadCSV_auto(pathPost, parsePostCSV);
 
     char pathComment[256];
     snprintf(pathComment, sizeof(pathComment), "%s/comment.csv", folderName);
-    parseCommentCSV(pathComment);
+    loadCSV_auto(pathComment, parseCommentCSV);
 
     char pathVoting[256];
     snprintf(pathVoting, sizeof(pathVoting), "%s/voting.csv", folderName);
-    parseVotingCSV(pathVoting);
+    loadCSV_auto(pathVoting, parseVotingCSV);
 
     char pathSocial[256];
     snprintf(pathSocial, sizeof(pathSocial), "%s/social.csv", folderName);
-    parseSocialCSV(pathSocial);
+    loadCSV_auto(pathSocial, parseSocialCSV);
 
     isParsingData = false;
+    if (hashingEnabled) {
+        security_hashAllPlainPasswords();
+    }
+
     printData();
+    security_cleanupTempDec();
 }
 
 void printCommentRecursive(Comment *c, int indent)

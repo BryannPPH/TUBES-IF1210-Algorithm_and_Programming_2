@@ -9,6 +9,7 @@
 #include "cli_parser.h"
 #include "csv_parser.h"
 #include "save.h"
+#include "security.h"
 
 
 #include "user.h"
@@ -19,7 +20,6 @@
 
 #include "string_utils.h"
 #include "search_handler.h"
-
 
 void loadHandler() {
     if (loggedInUser != NULL) {
@@ -89,7 +89,7 @@ void clearAllData(){
             socialList.matrix[i][j] = false;
         }
     }
-    
+
     // Clear search engine
     search_destroy();
-}
+}   
