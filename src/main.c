@@ -11,7 +11,7 @@
 #include "user_interface.h"
 #include "search_handler.h"
 
-int main(int argc, char *argv[]) {
+int main(void) {
     search_init();
 
     char command[MAX_INPUT];
