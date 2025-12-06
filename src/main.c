@@ -11,7 +11,6 @@
 #include "search_handler.h"
 
 int main(int argc, char *argv[]) {
-    // Initialize search engine
     search_init();
 
     if (argc < 2) {
@@ -23,11 +22,14 @@ int main(int argc, char *argv[]) {
     char command[MAX_INPUT];
     ui_printTitle();
     ui_printSeparatorFull();
+    ui_commandHelper();
+    ui_printSeparatorFull();
 
     while (run) {
+        ui_printUserInfo();
         int commandLength = 0;
         if (loggedInUser != NULL) {
-            printf(CYAN "[%s] >> " RESET, loggedInUser->username);
+            printf(CYAN ">> " RESET);
         } else {
             printf(GREEN "[Guest] >> " RESET);
         }
@@ -36,9 +38,11 @@ int main(int argc, char *argv[]) {
         if (command[0] == '\0') continue;
         app_handleCommand(command, commandLength);
         printf("\n");
+
+        ui_printSeparatorFull();
     }
 
-    // Cleanup
+
     search_destroy();
 
     return 0;

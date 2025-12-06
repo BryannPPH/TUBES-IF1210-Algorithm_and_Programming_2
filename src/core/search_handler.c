@@ -4,9 +4,12 @@
 #include "user.h"
 #include "post.h"
 #include "subgroddit.h"
+#include "color.h"
 
 // Global search engine instance
 SearchEngine *searchEngine = NULL;
+
+// ==================== SearchEngine Management ====================
 
 void search_init() {
     if (searchEngine != NULL) {
@@ -35,6 +38,7 @@ void search_destroy() {
     }
 }
 
+// ==================== Add to Index ====================
 
 void search_indexUser(const char *username, void *userData) {
     if (searchEngine == NULL || searchEngine->userTrie == NULL) return;
@@ -54,6 +58,7 @@ void search_indexSubgroddit(const char *name, void *subgrodditData) {
     trie_insert(searchEngine->subgrodditTrie, name, subgrodditData);
 }
 
+// ==================== Search Functions ====================
 
 List *search_findUsers(const char *prefix) {
     if (searchEngine == NULL || searchEngine->userTrie == NULL) {
@@ -76,86 +81,101 @@ List *search_findSubgroddits(const char *prefix) {
     return trie_searchPrefix(searchEngine->subgrodditTrie, prefix);
 }
 
+// ==================== Handler Functions for CLI ====================
+
 void search_handleUser(const char *prefix) {
-    printf("Menampilkan hasil pencarian user dengan prefix \"%s\"...\n\n", prefix);
+    if (prefix == NULL || prefix[0] == '\0') {
+        printf(RED "Prefix pencarian tidak boleh kosong.\n" RESET);
+        return;
+    }
 
     List *results = search_findUsers(prefix);
-
     if (results == NULL || results->length == 0) {
-        printf("Tidak ada user yang ditemukan dengan prefix tersebut.\n");
+        printf(YELLOW "Tidak ditemukan user dengan prefix \"%s\".\n" RESET, prefix);
         if (results) list_delete(results);
         return;
     }
 
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(BOLD "HASIL PENCARIAN USER: " RESET CYAN "\"%s\"\n" RESET, prefix);
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+
     int count = 1;
     Node *current = results->first;
-
     while (current != NULL) {
         User *user = (User *)current->data;
         if (user != NULL) {
-            printf("%d. %s\n", count, user->username);
-            count++;
+            printf(WHITE "  %d. " BOLD "%s" RESET GREY " (Karma: %d)\n" RESET, count++, user->username, user->karma);
         }
         current = current->next;
     }
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(MAGENTA "Gunakan PROFILE <username> untuk melihat detail.\n" RESET);
 
-    printf("\n");
     list_delete(results);
 }
 
 void search_handlePost(const char *prefix) {
-    printf("Menampilkan hasil pencarian post dengan prefix \"%s\"...\n\n", prefix);
+    if (prefix == NULL || prefix[0] == '\0') {
+        printf(RED "Prefix pencarian tidak boleh kosong.\n" RESET);
+        return;
+    }
 
     List *results = search_findPosts(prefix);
-
     if (results == NULL || results->length == 0) {
-        printf("Tidak ada post yang ditemukan dengan prefix tersebut.\n");
+        printf(YELLOW "Tidak ditemukan post dengan prefix \"%s\".\n" RESET, prefix);
         if (results) list_delete(results);
         return;
     }
 
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(BOLD "HASIL PENCARIAN POST: " RESET CYAN "\"%s\"\n" RESET, prefix);
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+
     int count = 1;
     Node *current = results->first;
-
     while (current != NULL) {
         Post *post = (Post *)current->data;
         if (post != NULL) {
-            Subgroddit *sub = subgroddit_getById(post->subgroddit_id);
-            printf("%d. [%s] %s\n", count, 
-                   sub ? sub->name : "Unknown", 
-                   post->title);
-            count++;
+            printf(WHITE "  %d. " BOLD "[P%03d] %s\n" RESET, count++, post->id, post->title);
+            printf(GREY "      ↑ %d ↓ %d\n" RESET, post->upvotes, post->downvotes);
         }
         current = current->next;
     }
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(MAGENTA "Gunakan VIEW_POST <ID> untuk melihat detail.\n" RESET);
 
-    printf("\n");
     list_delete(results);
 }
 
 void search_handleSubgroddit(const char *prefix) {
-    printf("Menampilkan hasil pencarian subgroddit untuk prefix \"%s\"...\n\n", prefix);
+    if (prefix == NULL || prefix[0] == '\0') {
+        printf(RED "Prefix pencarian tidak boleh kosong.\n" RESET);
+        return;
+    }
 
     List *results = search_findSubgroddits(prefix);
-
     if (results == NULL || results->length == 0) {
-        printf("Tidak ada subgroddit yang ditemukan dengan prefix tersebut.\n");
+        printf(YELLOW "Tidak ditemukan subgroddit dengan prefix \"%s\".\n" RESET, prefix);
         if (results) list_delete(results);
         return;
     }
 
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(BOLD "HASIL PENCARIAN SUBGRODDIT: " RESET CYAN "\"%s\"\n" RESET, prefix);
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+
     int count = 1;
     Node *current = results->first;
-
     while (current != NULL) {
-        Subgroddit *subgroddit = (Subgroddit *)current->data;
-        if (subgroddit != NULL) {
-            printf("%d. %s\n", count, subgroddit->name);
-            count++;
+        Subgroddit *sg = (Subgroddit *)current->data;
+        if (sg != NULL) {
+            printf(WHITE "  %d. " BOLD "%s\n" RESET, count++, sg->name);
         }
         current = current->next;
     }
+    printf(CYAN "══════════════════════════════════════\n" RESET);
+    printf(MAGENTA "Gunakan VIEW_SUBGRODDIT <name> <mode> <order> untuk melihat detail.\n" RESET);
 
-    printf("\n");
     list_delete(results);
 }

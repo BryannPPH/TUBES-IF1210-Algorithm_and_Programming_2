@@ -7,79 +7,82 @@
 #include "user.h"
 
 #include "auth_handler.h"
+#include "color.h"
 
 
 void social_handleFollow(char *username) {
     if (loggedInUser == NULL) {
-        printf("Anda harus login terlebih dahulu untuk mengikuti user lain.\n");
+        printf(RED "Anda harus login terlebih dahulu untuk mengikuti user lain.\n" RESET);
         return;
     }
 
     User *targetUsername = user_getByUsername(userList, username);
     if (targetUsername == NULL) {
-        printf("User dengan username %s tidak ditemukan.\n", username);
+        printf(RED "User dengan username " BOLD "%s" RESET RED " tidak ditemukan.\n" RESET, username);
         return;
     }
     if (loggedInUser->id == targetUsername->id) {
-        printf("Anda tidak dapat mengikuti diri anda sendiri!\n");
+        printf(YELLOW "Anda tidak dapat mengikuti diri anda sendiri!\n" RESET);
         return;
     }
 
     if (social_following(loggedInUser->id, targetUsername->id)) {
-        printf("Anda sudah mengikuti %s\n", targetUsername->username);
+        printf(YELLOW "Anda sudah mengikuti " BOLD "%s" RESET "\n", targetUsername->username);
         return;
     }
 
     social_follow(loggedInUser->id, targetUsername->id);
-    printf("Anda berhasil mengikuti %s!\n", targetUsername->username);
+    printf(GREEN "Anda berhasil mengikuti " BOLD "%s" RESET GREEN "!\n" RESET, targetUsername->username);
 }
 
 void social_handleUnfollow(char *username) {
     if (username == NULL) {
-        printf("Username tidak valid!\n");
+        printf(RED "Username tidak valid!\n" RESET);
         return;
     }
 
     User *targetUsername = user_getByUsername(userList, username);
     if (targetUsername == NULL) {
-        printf("User dengan username %s tidak ditemukan.\n", username);
+        printf(RED "User dengan username " BOLD "%s" RESET RED " tidak ditemukan.\n" RESET, username);
         return;
     }
     if (loggedInUser->id == targetUsername->id) {
-        printf("Anda tidak dapat berhenti mengikuti diri anda sendiri!\n");
+        printf(YELLOW "Anda tidak dapat berhenti mengikuti diri anda sendiri!\n" RESET);
         return;
     }
     if (!social_following(loggedInUser->id, targetUsername->id)) {
-        printf("Anda belum mengikuti %s!\n", targetUsername->username);
+        printf(YELLOW "Anda belum mengikuti " BOLD "%s" RESET YELLOW "!\n" RESET, targetUsername->username);
         return;
     }
 
     social_unfollow(loggedInUser->id, targetUsername->id);
-    printf("Anda berhasil tidak mengikuti %s lagi!\n", targetUsername->username);
+    printf(GREEN "Anda berhasil tidak mengikuti " BOLD "%s" RESET GREEN " lagi!\n" RESET, targetUsername->username);
 }
 
 void social_handleViewFollowers(char *username) {
     if (username == NULL) {
-        printf("Username tidak valid!\n");
+        printf(RED "Username tidak valid!\n" RESET);
         return;
     }
 
     User *user = user_getByUsername(userList, username);
     if (user == NULL) {
-        printf("User dengan username %s tidak ditemukan.\n", username);
+        printf(RED "User dengan username " BOLD "%s" RESET RED " tidak ditemukan.\n" RESET, username);
         return;
     }
 
     List *followerList = social_getFollowers(user->id);
     if (followerList == NULL) {
-        printf("Gagal memuat daftar followers.\n");
+        printf(RED "Gagal memuat daftar followers.\n" RESET);
         return;
     }
 
     if (followerList->length <= 0) {
-        printf("%s tidak memiliki pengikut.\n", user->username);
+        printf(YELLOW "%s tidak memiliki pengikut.\n" RESET, user->username);
     } else {
-        printf("PENGIKUT %s [%d]\n", user->username, followerList->length);
+        printf(CYAN "══════════════════════════════════════\n" RESET);
+        printf(BOLD "PENGIKUT %s " RESET CYAN "[%d]\n" RESET, user->username, followerList->length);
+        printf(CYAN "══════════════════════════════════════\n" RESET);
         int count = 1;
         Node *current = followerList->first;
 
@@ -87,10 +90,11 @@ void social_handleViewFollowers(char *username) {
             int followerID = *((int *)current->data);
             User *follower = user_getById(userList, followerID);
             if (follower != NULL) {
-                printf("%d. %s\n", count++, follower->username);
+                printf(WHITE "  %d. " BOLD "%s\n" RESET, count++, follower->username);
             }
             current = current->next;
         }
+        printf(CYAN "══════════════════════════════════════\n" RESET);
     }
 
     list_delete(followerList);
@@ -98,26 +102,28 @@ void social_handleViewFollowers(char *username) {
 
 void social_handleViewFollowing(char *username) {
     if (username == NULL) {
-        printf("Username tidak valid!\n");
+        printf(RED "Username tidak valid!\n" RESET);
         return;
     }
 
     User *user = user_getByUsername(userList, username);
     if (user == NULL) {
-        printf("User dengan username %s tidak ditemukan.\n", username);
+        printf(RED "User dengan username " BOLD "%s" RESET RED " tidak ditemukan.\n" RESET, username);
         return;
     }
 
     List *followingList = social_getFollowing(user->id);
     if (followingList == NULL) {
-        printf("Gagal memuat daftar following.\n");
+        printf(RED "Gagal memuat daftar following.\n" RESET);
         return;
     }
 
     if (followingList->length == 0) {
-        printf("%s tidak mengikuti siapa pun.\n", user->username);
+        printf(YELLOW "%s tidak mengikuti siapa pun.\n" RESET, user->username);
     } else {
-        printf("%s MENGIKUTI [%d]\n", user->username, followingList->length);
+        printf(CYAN "══════════════════════════════════════\n" RESET);
+        printf(BOLD "%s MENGIKUTI " RESET CYAN "[%d]\n" RESET, user->username, followingList->length);
+        printf(CYAN "══════════════════════════════════════\n" RESET);
 
         int count = 1;
         Node *current = followingList->first;
@@ -127,10 +133,11 @@ void social_handleViewFollowing(char *username) {
             User *following = user_getById(userList, followingID);
 
             if (following != NULL) {
-                printf("%d. %s\n", count++, following->username);
+                printf(WHITE "  %d. " BOLD "%s\n" RESET, count++, following->username);
             }
             current = current->next;
         }
+        printf(CYAN "══════════════════════════════════════\n" RESET);
     }
 
     list_delete(followingList);

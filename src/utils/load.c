@@ -57,7 +57,6 @@ void loadHandler() {
 
     clearAllData();
     
-    // Initialize search engine
     search_init();
 
     load(path);
@@ -89,7 +88,6 @@ void clearAllData(){
             socialList.matrix[i][j] = false;
         }
     }
-
-    // Clear search engine
+    
     search_destroy();
 }   

@@ -8,10 +8,13 @@ size_t str_length(const char *str) {
 }
 
 char *str_copy(char *dest, const char *src, size_t n) {
+    if (n == 0) return dest;  // prevent UB
+
     size_t i;
-    
-    for (i = 0; i < n && src[i] != '\0'; i++) dest[i] = src[i];
-    while (i < n) dest[i++] = '\0';
+    for (i = 0; i < n - 1 && src[i] != '\0'; i++)
+        dest[i] = src[i];
+
+    dest[i] = '\0';  // always null-terminate
 
     return dest;
 }
