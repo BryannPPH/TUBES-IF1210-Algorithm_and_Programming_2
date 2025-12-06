@@ -13,7 +13,7 @@
 typedef struct {
     User *user;
     int mutualCount;  // Jumlah mutual connections
-} RecommendationCandidate;
+} Candidate;
 
 /**
  * @brief Node untuk BFS queue
@@ -32,7 +32,7 @@ void recommendation_handleFriendRecommendation();
  * @brief Mencari kandidat rekomendasi menggunakan BFS
  * @param startUser User yang jadi starting point
  * @param maxDepth Kedalaman maksimum BFS
- * @return List* berisi RecommendationCandidate*
+ * @return List* berisi Candidate*
  */
 List *recommendation_findCandidates(User *startUser, int maxDepth);
 

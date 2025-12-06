@@ -11,8 +11,8 @@
 
 // ==================== Helper Functions ====================
 
-RecommendationCandidate *recommendation_createCandidate(User *user) {
-    RecommendationCandidate *candidate = (RecommendationCandidate *)malloc(sizeof(RecommendationCandidate));
+Candidate *recommendation_createCandidate(User *user) {
+    Candidate *candidate = (Candidate *)malloc(sizeof(Candidate));
     if (candidate) {
         candidate->user = user;
         candidate->mutualCount = 1;
@@ -20,32 +20,18 @@ RecommendationCandidate *recommendation_createCandidate(User *user) {
     return candidate;
 }
 
-RecommendationCandidate *recommendation_findInList(List *candidates, int userId) {
-    if (candidates == NULL) return NULL;
+int cand_cmp(const void *a, const void *b) {
+    Candidate *candA = (Candidate *)a;
+    Candidate *candB = (Candidate *)b;
     
-    Node *current = candidates->first;
-    while (current != NULL) {
-        RecommendationCandidate *candidate = (RecommendationCandidate *)current->data;
-        if (candidate != NULL && candidate->user->id == userId) {
-            return candidate;
-        }
-        current = current->next;
-    }
-    return NULL;
+    return candB->user->id - candA->user->id;
 }
 
-boolean recommendation_isInList(List *list, int userId) {
-    if (list == NULL) return false;
+int int_cmp(const void *a, const void *b) {
+    int intA = *(int *)a;
+    int intB = *(int *)b;
     
-    Node *current = list->first;
-    while (current != NULL) {
-        int *id = (int *)current->data;
-        if (id != NULL && *id == userId) {
-            return true;
-        }
-        current = current->next;
-    }
-    return false;
+    return intA - intB;
 }
 
 void recommendation_sortByMutual(List *candidates) {
@@ -57,8 +43,8 @@ void recommendation_sortByMutual(List *candidates) {
         Node *current = candidates->first;
         
         while (current != NULL && current->next != NULL) {
-            RecommendationCandidate *a = (RecommendationCandidate *)current->data;
-            RecommendationCandidate *b = (RecommendationCandidate *)current->next->data;
+            Candidate *a = (Candidate *)current->data;
+            Candidate *b = (Candidate *)current->next->data;
             
             if (a->mutualCount < b->mutualCount) {
                 void *temp = current->data;
@@ -84,12 +70,10 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
     
     int startUserId = startUser->id;
     
-    // Mark start user as visited
     int *startId = malloc(sizeof(int));
     *startId = startUserId;
     list_insertLast(visited, startId);
     
-    // Get direct following dari socialList
     List *directFollowing = social_getFollowing(startUserId);
     
     if (directFollowing == NULL || directFollowing->length == 0) {
@@ -100,7 +84,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
         return list_create();
     }
     
-    // Enqueue all direct following dengan depth=1
     Node *current = directFollowing->first;
     while (current != NULL) {
         int *followedUserId = (int *)current->data;
@@ -119,7 +102,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
         current = current->next;
     }
     
-    // Cleanup directFollowing
     current = directFollowing->first;
     while (current != NULL) {
         free(current->data);
@@ -127,7 +109,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
     }
     list_delete(directFollowing);
     
-    // BFS traversal
     while (queue->length > 0) {
         BFSNode *node = (BFSNode *)queue->first->data;
         list_removeFirst(queue);
@@ -139,7 +120,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
             continue;
         }
         
-        // Get following dari user ini
         List *friendFollowing = social_getFollowing(node->userId);
         
         if (friendFollowing != NULL) {
@@ -149,17 +129,15 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
                 int *friendId = (int *)friendNode->data;
                 
                 if (friendId != NULL && *friendId != startUserId) {
-                    // Skip jika sudah di-follow oleh start user
                     if (!social_following(startUserId, *friendId)) {
-                        // Cek apakah sudah ada di candidates
-                        RecommendationCandidate *existing = recommendation_findInList(candidates, *friendId);
+                        Candidate *existing = list_find(candidates, friendId, cand_cmp);
                         
                         if (existing != NULL) {
                             existing->mutualCount++;
                         } else {
                             User *friendUser = user_getById(userList, *friendId);
                             if (friendUser != NULL) {
-                                RecommendationCandidate *newCandidate = recommendation_createCandidate(friendUser);
+                                Candidate *newCandidate = recommendation_createCandidate(friendUser);
                                 if (newCandidate) {
                                     list_insertLast(candidates, newCandidate);
                                 }
@@ -167,8 +145,7 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
                         }
                     }
                     
-                    // Lanjutkan BFS jika belum visited
-                    if (!recommendation_isInList(visited, *friendId) && node->depth + 1 < maxDepth) {
+                    if (list_find(visited, friendId, int_cmp) == NULL && node->depth + 1 < maxDepth) {
                         BFSNode *newNode = (BFSNode *)malloc(sizeof(BFSNode));
                         if (newNode) {
                             newNode->userId = *friendId;
@@ -185,7 +162,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
                 friendNode = friendNode->next;
             }
             
-            // Cleanup friendFollowing
             Node *temp = friendFollowing->first;
             while (temp != NULL) {
                 free(temp->data);
@@ -197,7 +173,6 @@ List *recommendation_findCandidates(User *startUser, int maxDepth) {
         free(node);
     }
     
-    // Cleanup
     while (queue->length > 0) {
         BFSNode *node = (BFSNode *)queue->first->data;
         free(node);
@@ -223,7 +198,6 @@ void recommendation_handleFriendRecommendation() {
         return;
     }
     
-    // Cek apakah user punya following
     List *following = social_getFollowing(loggedInUser->id);
     if (following == NULL || following->length == 0) {
         printf(YELLOW "Anda belum mengikuti siapapun.\n" RESET);
@@ -239,7 +213,6 @@ void recommendation_handleFriendRecommendation() {
         return;
     }
     
-    // Cleanup following list
     Node *current = following->first;
     while (current != NULL) {
         free(current->data);
@@ -263,7 +236,7 @@ void recommendation_handleFriendRecommendation() {
     current = candidates->first;
     
     while (current != NULL && count < MAX_RECOMMENDATIONS) {
-        RecommendationCandidate *candidate = (RecommendationCandidate *)current->data;
+        Candidate *candidate = (Candidate *)current->data;
         if (candidate != NULL && candidate->user != NULL) {
             printf("%d. %s (%d mutual connection%s)\n", 
                    count + 1,
@@ -279,7 +252,7 @@ void recommendation_handleFriendRecommendation() {
     
     current = candidates->first;
     while (current != NULL) {
-        RecommendationCandidate *candidate = (RecommendationCandidate *)current->data;
+        Candidate *candidate = (Candidate *)current->data;
         free(candidate);
         current = current->next;
     }

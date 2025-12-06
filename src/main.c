@@ -14,13 +14,8 @@ int main(int argc, char *argv[]) {
     // Initialize search engine
     search_init();
 
-    if (argc < 2) {
-        load("data/sample2");
-    } else {
-        load(argv[1]);
-    }
-
     char command[MAX_INPUT];
+    printf("\n\n\n");
     ui_printTitle();
     ui_printSeparatorFull();
 
