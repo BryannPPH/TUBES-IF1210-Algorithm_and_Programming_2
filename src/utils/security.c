@@ -123,13 +123,12 @@ void security_hashAllPlainPasswords() {
             
             str_copy(userList[i]->password, hashedPassword, PASSWORD_MAX_LENGTH);
             
-            printf(GREEN "  ✓ Password user '%s' di-hash\n" RESET, userList[i]->username);
             hashedCount++;
         }
     }
     
     if (hashedCount == 0) {
-        printf(GREEN "  ✓ Semua password sudah dalam bentuk hash\n" RESET);
+        printf(GREEN "Semua password sudah dalam bentuk hash\n" RESET);
     } else {
         printf(GREEN "\n[SECURITY] %d password berhasil di-hash\n" RESET, hashedCount);
     }

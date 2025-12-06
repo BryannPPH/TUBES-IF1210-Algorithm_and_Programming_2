@@ -629,12 +629,7 @@ void app_handleCommand(char *args, int argsCount) {
     
     // SECURITY COMMANDS
     // --------------------------------------------------
-    else if (str_compare(mainCommand, "TOGGLE_HASHING") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
-            return;
-        }
-        
+    else if (str_compare(mainCommand, "TOGGLE_HASHING") == 0) {        
         if (argsCount > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sTOGGLE_HASHING%s'?\n", YELLOW, RESET);
@@ -645,11 +640,6 @@ void app_handleCommand(char *args, int argsCount) {
     }
 
     else if (str_compare(mainCommand, "TOGGLE_ENCRYPTION") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
-            return;
-        }
-        
         if (argsCount > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sTOGGLE_ENCRYPTION%s'?\n", YELLOW, RESET);
@@ -660,11 +650,6 @@ void app_handleCommand(char *args, int argsCount) {
     }
 
     else if (str_compare(mainCommand, "SECURITY_STATUS") == 0) {
-        if (loggedInUser == NULL) {
-            printf(RED "Anda harus login terlebih dahulu.\n" RESET);
-            return;
-        }
-        
         if (argsCount > 1) {
             printf(RED "Perintah '%s' tidak dikenali.\n" RESET, args);
             printf("Apakah maksudmu '%sSECURITY_STATUS%s'?\n", YELLOW, RESET);
