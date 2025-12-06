@@ -99,7 +99,7 @@ void subgroddit_handleView(char *name, char *mode, char *order) {
     if (target == NULL) return;
 
     boolean sortByHot = (str_compare(mode, "HOT") == 0);
-    boolean orderIncr = (str_compare(order, "INCR") == 0);
+    boolean orderIncr = (str_compare(order, "DECR") == 0);
 
     List *sortedPosts = NULL;
     if (sortByHot) {

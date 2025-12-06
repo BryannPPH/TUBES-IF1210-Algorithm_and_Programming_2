@@ -64,7 +64,7 @@ void feed_handleShow(const char *mode, int limit) {
         return;
     }
     
-    boolean isLatest = (str_compare(mode, "LATEST") == 0);
+    boolean isLatest = (str_compare(mode, "NEWEST") == 0);
     
     List *filteredPosts = feed_filterPostsFromFollowing();
     
@@ -72,7 +72,7 @@ void feed_handleShow(const char *mode, int limit) {
     printf(BOLD "📰 FEED: " YELLOW "%s" RESET GREY " (sorted by %s — %s first)\n" RESET, 
            loggedInUser->username, 
            mode,
-           isLatest ? "newest" : "oldest");
+           isLatest ? "oldest" : "newest");
     printf(CYAN "══════════════════════════════════════════════════════════\n" RESET);
     
     if (filteredPosts == NULL || filteredPosts->length == 0) {
