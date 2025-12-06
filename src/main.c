@@ -4,6 +4,7 @@
 
 #include "auth_handler.h"
 
+#include "load.h"
 #include "app.h"
 #include "cli_parser.h"
 #include "csv_parser.h"
