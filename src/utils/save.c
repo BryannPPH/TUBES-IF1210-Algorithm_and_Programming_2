@@ -28,8 +28,7 @@ static void saveUserCSV(const char *folderName) {
     snprintf(path, sizeof(path), "%s/user.csv", folderName);
     char csvData[100000];
     int offset = 0;
-    offset += snprintf(csvData + offset, sizeof(csvData) - offset,
-                       "user_id,username,password,karma,created_at\n");
+    offset += snprintf(csvData + offset, sizeof(csvData) - offset,"user_id,username,password,karma,created_at\n");
     for (int i = 0; i < MAX_USER_ID; i++) {
         if (userList[i] == NULL) continue;
         char buf[20];
@@ -47,7 +46,7 @@ static void saveUserCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);
@@ -84,7 +83,7 @@ static void saveSubgrodditCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);
@@ -121,7 +120,7 @@ static void savePostCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);
@@ -172,7 +171,7 @@ static void saveCommentCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);
@@ -234,7 +233,7 @@ static void saveVotingCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);
@@ -271,7 +270,7 @@ static void saveSocialCSV(const char *folderName) {
         int dataLen = str_length(csvData);
         char *encrypted = (char *)malloc(dataLen);
         
-        security_encryptBuffer(csvData, dataLen, encrypted);
+        security_XOR_buffer(csvData, dataLen, encrypted);
         
         fwrite(encrypted, 1, dataLen, fuser);
         free(encrypted);

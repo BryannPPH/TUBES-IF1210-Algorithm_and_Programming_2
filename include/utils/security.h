@@ -6,6 +6,7 @@
 #define HASH_PREFIX "HASH:"
 #define HASH_KEY 12345
 #define ENCRYPT_KEY "GrodditSecretKey2025"
+#define KEY_LEN 20
 #define MAX_HASH_LENGTH 512
 
 extern boolean hashingEnabled;
@@ -24,12 +25,11 @@ boolean security_isPasswordHashed(char *password);
 // hash semua pass
 void security_hashAllPlainPasswords();
 
-// enkripsi 
-void security_encryptBuffer(char *plaintext, int length, char *ciphertext);
+// enkripsi dan dekripsi karakter
+char security_XOR_karakter(char plaintext, int pos);
 
-// dekripsi
-void security_decryptBuffer(char *ciphertext, int length, char *plaintext);
 
+void security_XOR_buffer(char *input, int length, char *output);
 
 void security_loadConfig(const char *folderPath);
 

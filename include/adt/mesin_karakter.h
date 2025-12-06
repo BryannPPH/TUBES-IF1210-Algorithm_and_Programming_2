@@ -17,6 +17,10 @@ extern boolean EOP;
 
 extern FILE *file_pita;
 
+extern boolean isEncrypted;
+
+extern boolean encryptionMode;
+
 /**
  * @brief Memulai pembacaan pita karakter dari berkas tertentu.
  * @param file_name Nama file sumber, atau NULL untuk stdin.

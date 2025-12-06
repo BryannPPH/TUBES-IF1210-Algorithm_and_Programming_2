@@ -1,4 +1,6 @@
 #include "security.h"
+
+#include "mesin_kata.h"
 #include "string_utils.h"
 #include "user.h"
 #include "color.h"
@@ -16,10 +18,11 @@
   #include <sys/stat.h>
   #include <sys/types.h>
 #endif
+
 void security_cleanupTempDec(void) {
 #ifdef _WIN32
 #else
-    DIR *d = opendir("temp_dec");
+    DIR *d = opendir("temp");
     if (d == NULL) {
         return;
     }
@@ -31,7 +34,7 @@ void security_cleanupTempDec(void) {
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
             continue;
 
-        snprintf(path, sizeof(path), "temp_dec/%s", entry->d_name);
+        snprintf(path, sizeof(path), "temp/%s", entry->d_name);
 
         if (remove(path) != 0) {
             char cmd[1150];
@@ -41,7 +44,7 @@ void security_cleanupTempDec(void) {
     }
     closedir(d);
 
-    rmdir("temp_dec");
+    rmdir("temp");
 #endif
 }
 
@@ -133,98 +136,117 @@ void security_hashAllPlainPasswords() {
 }
 
 
+char security_XOR_karakter(char plaintext, int pos) {
+    return plaintext ^ ENCRYPT_KEY[pos % KEY_LEN];
+}
 
-void security_encryptBuffer(char *plaintext, int length, char *ciphertext) {
-    int keyLen = str_length(ENCRYPT_KEY);
-    
+void security_XOR_buffer(char *input, int length, char *output) {
     for (int i = 0; i < length; i++) {
-        ciphertext[i] = plaintext[i] ^ ENCRYPT_KEY[i % keyLen];
+        output[i] = security_XOR_karakter(input[i], i);
     }
 }
 
-
-void security_decryptBuffer(char *ciphertext, int length, char *plaintext) {
-    // XOR is reversible
-    security_encryptBuffer(ciphertext, length, plaintext);
-}
-
 char *security_loadCSV_Decrypted(const char *filepath) {
-    FILE *f = fopen(filepath, "rb");
-    if (!f) return NULL;
-
-    fseek(f, 0, SEEK_END);
-    int size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-
-    char *cipher = malloc(size);
-    fread(cipher, 1, size, f);
-    fclose(f);
-
-    char *plain = malloc(size + 1);
-    security_decryptBuffer(cipher, size, plain);
-    plain[size] = '\0';
-    free(cipher);
-
-    mkdir("temp_dec", 0777);
+    mkdir("temp", 0777);
 
     static char tempPath[512];
     const char *slash = strrchr(filepath, '/');
     const char *name = slash ? slash + 1 : filepath;
 
-    snprintf(tempPath, sizeof(tempPath), "temp_dec/%s", name);
+    snprintf(tempPath, sizeof(tempPath), "temp/%s", name);
 
     FILE *out = fopen(tempPath, "w");
-    fwrite(plain, 1, size, out);
+    file_pita = fopen(filepath, "rb");
+    encryptionMode = true;
+    karakter_advance();
+    long long pos = 0;
+    while (!EOP) {
+        char decryptedChar = security_XOR_karakter(karakter_current, pos++);
+        fputc(decryptedChar, out);
+        karakter_advance();
+    }
+    encryptionMode = false;
     fclose(out);
-
-    free(plain);
-
     return tempPath;
 }
 
 
 void security_loadConfig(const char *folderPath) {
     char filepath[512];
-    snprintf(filepath, sizeof(filepath), "%s/security_config.txt", folderPath);
+    snprintf(filepath, sizeof(filepath), "%s/security.csv", folderPath);
     
-    FILE *file = fopen(filepath, "r");
-    if (file == NULL) {
+    karakter_start(filepath);
+    if (file_pita == NULL) {
         printf(YELLOW "[SECURITY] Config tidak ditemukan, menggunakan default (OFF/OFF)\n" RESET);
         hashingEnabled = false;
         hashingWasEverEnabled = false;
         encryptionEnabled = false;
+        isEncrypted = false;
         return;
     }
     
-    char line[256];
-    while (fgets(line, sizeof(line), file)) {
-        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
-        
-        if (str_chr(line, '=') != NULL) {
-            char *equalPos = str_chr(line, '=');
-            int equalIndex = equalPos - line;
-            
-            char key[50];
-            for (int i = 0; i < equalIndex && i < 49; i++) {
-                key[i] = line[i];
-            }
-            key[equalIndex] = '\0';
-            
-            char value = line[equalIndex + 1];
-            
-            if (str_compare(key, "HASHING_ENABLED") == 0) {
-                hashingEnabled = (value == '1');
-            }
-            else if (str_compare(key, "HASHING_WAS_EVER_ENABLED") == 0) {
-                hashingWasEverEnabled = (value == '1');
-            }
-            else if (str_compare(key, "ENCRYPTION_ENABLED") == 0) {
-                encryptionEnabled = (value == '1');
-            }
-        }
+    char line[64];
+    kata_setCSVMode(true);
+
+    kata_start();
+    kata_toString(kata_current, line, sizeof(line));
+    if (EOP || str_compare(line, "hashingEnabled") != 0) {
+        printf(RED "[ERROR] Config security tidak valid, menggunakan default (OFF/OFF)\n" RESET);
+        hashingEnabled = false;
+        hashingWasEverEnabled = false;
+        encryptionEnabled = false;
+        isEncrypted = false;
+        return;
     }
-    
-    fclose(file);
+    kata_advance();
+    kata_toString(kata_current, line, sizeof(line));
+    if (EOP || str_compare(line, "hashingEverEnabled") != 0) {
+        printf(RED "[ERROR] Config security tidak valid, menggunakan default (OFF/OFF)\n" RESET);
+        hashingEnabled = false;
+        hashingWasEverEnabled = false;
+        encryptionEnabled = false;
+        isEncrypted = false;
+        return;
+    }
+    kata_advance();
+    kata_toString(kata_current, line, sizeof(line));
+    if (EOP || str_compare(line, "encryptionEnabled") != 0) {
+        printf(RED "[ERROR] Config security tidak valid, menggunakan default (OFF/OFF)\n" RESET);
+        hashingEnabled = false;
+        hashingWasEverEnabled = false;
+        encryptionEnabled = false;
+        isEncrypted = false;
+        return;
+    }
+
+    kata_advance();
+    if (EOP) {
+        printf(RED "[ERROR] Config security tidak valid, menggunakan default (OFF/OFF)\n" RESET);
+        hashingEnabled = false;
+        hashingWasEverEnabled = false;
+        encryptionEnabled = false;
+        isEncrypted = false;
+        return;
+    }
+
+
+    kata_toInteger(kata_current) ? (hashingEnabled = true) : (hashingEnabled = false);
+    kata_advance();
+    if (EOP) {
+        printf(RED "[ERROR] Config security tidak valid, menggunakan default (OFF/OFF)\n" RESET);
+        hashingEnabled = false;
+        hashingWasEverEnabled = false;
+        encryptionEnabled = false;
+        isEncrypted = false;
+        return;
+    }
+
+
+    kata_toInteger(kata_current) ? (hashingWasEverEnabled = true) : (hashingWasEverEnabled = false);
+    kata_advance();
+    kata_toInteger(kata_current) ? (encryptionEnabled = true) : (encryptionEnabled = false);
+    isEncrypted = encryptionEnabled;
+
     
     printf(CYAN "[SECURITY] Config loaded:\n" RESET);
     printf("  - Hashing: %s\n", hashingEnabled ? GREEN "ON" RESET : RED "OFF" RESET);
@@ -234,7 +256,7 @@ void security_loadConfig(const char *folderPath) {
 
 void security_saveConfig(const char *folderPath) {
     char filepath[512];
-    snprintf(filepath, sizeof(filepath), "%s/security_config.txt", folderPath);
+    snprintf(filepath, sizeof(filepath), "%s/security.csv", folderPath);
     
     FILE *file = fopen(filepath, "w");
     if (file == NULL) {
@@ -242,12 +264,8 @@ void security_saveConfig(const char *folderPath) {
         return;
     }
     
-    fprintf(file, "# Groddit Security Configuration\n");
-    fprintf(file, "# JANGAN EDIT MANUAL!\n\n");
-    fprintf(file, "HASHING_ENABLED=%d\n", hashingEnabled ? 1 : 0);
-    fprintf(file, "HASHING_WAS_EVER_ENABLED=%d\n", hashingWasEverEnabled ? 1 : 0);
-    fprintf(file, "ENCRYPTION_ENABLED=%d\n", encryptionEnabled ? 1 : 0);
-    
+    fprintf(file, "hashingEnabled,hashingEverEnabled,encryptionEnabled\n");
+    fprintf(file, "%d,%d,%d\n", hashingEnabled ? 1 : 0, hashingWasEverEnabled ? 1 : 0, encryptionEnabled ? 1 : 0);
     fclose(file);
 }
 
@@ -286,6 +304,7 @@ void security_toggleHashing() {
 
 void security_toggleEncryption() {
     encryptionEnabled = !encryptionEnabled;
+    isEncrypted = encryptionEnabled;
     
     if (encryptionEnabled) {
         printf(GREEN "\n[SUCCESS] File encryption diaktifkan.\n" RESET);
@@ -301,5 +320,6 @@ void security_clear() {
     hashingEnabled = false;
     hashingWasEverEnabled = false;
     encryptionEnabled = false;
+    isEncrypted = false;
 }
 
