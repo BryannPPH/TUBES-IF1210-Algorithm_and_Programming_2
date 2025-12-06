@@ -1,6 +1,6 @@
 user_id,username,password,karma,created_at
 USER001,aruna,pass_aruna_123,12,2025-10-20 09:15:00
-USER002,bob,pass_bob_123,7,2025-10-21 07:45:00
+USER002,bob,a,7,2025-10-21 07:45:00
 USER003,celine,pass_celine_123,14,2025-10-22 08:30:00
 USER004,dev,pass_dev_123,18,2025-10-22 09:30:00
 USER005,enzo,pass_enzo_123,1,2025-10-23 10:15:00
@@ -11,3 +11,4 @@ USER009,indra,pass_indra_123,10,2025-10-25 16:05:00
 USER010,june,pass_june_123,13,2025-10-26 18:50:00
 USER011,kiran,pass_kiran_123,15,2025-10-27 19:15:00
 USER012,liam,pass_liam_123,9,2025-10-28 20:45:00
+USER013,bryanganteng,brybry123,0,2025-12-06 15:55:47

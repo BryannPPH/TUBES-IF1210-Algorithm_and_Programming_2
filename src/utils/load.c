@@ -57,7 +57,6 @@ void loadHandler() {
 
     clearAllData();
     
-    // Initialize search engine
     search_init();
 
     load(path);
@@ -90,6 +89,5 @@ void clearAllData(){
         }
     }
     
-    // Clear search engine
     search_destroy();
 }

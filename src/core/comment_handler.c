@@ -11,6 +11,7 @@
 #include "auth_handler.h"
 
 #include "cli_parser.h"
+#include "color.h"
 #include "string_utils.h"
 
 static boolean parsePostId(const char *token, int *postId) {
@@ -41,25 +42,25 @@ static boolean parseInt(const char *text, int *value) {
 
 void comment_handleCreate(char *postID, char *parentCommentID) {
     if (loggedInUser == NULL) {
-        printf("Anda belum login, silakan login terlebih dahulu.\n");
+        printf(RED "Anda belum login, silakan login terlebih dahulu.\n" RESET);
         return;
     }
 
     int postId = 0;
     if (!parsePostId(postID, &postId)) {
-        printf("ID post tidak valid.\n");
+        printf(RED "ID post tidak valid.\n" RESET);
         return;
     }
 
     Post *post = post_getById(postId);
     if (post == NULL) {
-        printf("Post P%03d tidak ditemukan.\n", postId);
+        printf(RED "Post P%03d tidak ditemukan.\n" RESET, postId);
         return;
     }
 
     int parentId = -1;
     if (!parseInt(parentCommentID, &parentId)) {
-        printf("ID komentar tidak valid.\n");
+        printf(RED "ID komentar tidak valid.\n" RESET);
         return;
     }
 
@@ -67,24 +68,24 @@ void comment_handleCreate(char *postID, char *parentCommentID) {
     if (parentId != -1) {
         parentComment = comment_getFromPost(post, parentId);
         if (parentComment == NULL) {
-            printf("Komentar #%d tidak ditemukan pada post P%03d.\n", parentId, postId);
+            printf(RED "Komentar #%d tidak ditemukan pada post P%03d.\n" RESET, parentId, postId);
             return;
         }
     }
 
     char content[COMMENT_MAX_LENGTH];
-    printf("Masukkan isi komentar:\n");
+    printf(CYAN "Masukkan isi komentar:\n>> " RESET);
     cli_getInput(content, COMMENT_MAX_LENGTH);
     str_trim(content);
     if (str_length(content) == 0) {
-        printf("Komentar tidak boleh kosong.\n");
+        printf(RED "Komentar tidak boleh kosong.\n" RESET);
         return;
     }
 
     int newId = nextCommentID;
     Comment *newComment = comment_create(newId, postId, loggedInUser->id, parentId, timeStamp_now());
     if (newComment == NULL) {
-        printf("Gagal membuat komentar baru.\n");
+        printf(RED "Gagal membuat komentar baru.\n" RESET);
         return;
     }
 
@@ -96,56 +97,57 @@ void comment_handleCreate(char *postID, char *parentCommentID) {
     }
 
     if (parentId == -1) {
-        printf("Komentar baru #%d berhasil ditambahkan ke post P%03d.\n", newId, postId);
+        printf(GREEN "Komentar baru " BOLD "#%d" RESET GREEN " berhasil ditambahkan ke post " BOLD "P%03d" RESET GREEN ".\n" RESET, newId, postId);
     } else {
-        printf("Balasan dengan id #%d berhasil ditambahkan ke komentar #%d.\n", newId, parentId);
+        printf(GREEN "Balasan dengan id " BOLD "#%d" RESET GREEN " berhasil ditambahkan ke komentar " BOLD "#%d" RESET GREEN ".\n" RESET, newId, parentId);
     }
 }
 
 void comment_handleDelete(char *postID, char *commentID) {
     if (loggedInUser == NULL) {
-        printf("Anda belum login, silakan login terlebih dahulu.\n");
+        printf(RED "Anda belum login, silakan login terlebih dahulu.\n" RESET);
         return;
     }
 
     int postId = 0;
     if (!parsePostId(postID, &postId)) {
-        printf("ID post tidak valid.\n");
+        printf(RED "ID post tidak valid.\n" RESET);
         return;
     }
 
     Post *post = post_getById(postId);
     if (post == NULL) {
-        printf("Post P%03d tidak ditemukan.\n", postId);
+        printf(RED "Post P%03d tidak ditemukan.\n" RESET, postId);
         return;
     }
 
     int commentId = 0;
     if (!parseInt(commentID, &commentId)) {
-        printf("ID komentar tidak valid.\n");
+        printf(RED "ID komentar tidak valid.\n" RESET);
         return;
     }
 
     Comment *target = comment_getFromPost(post, commentId);
     if (target == NULL) {
-        printf("Komentar #%d tidak ditemukan pada post P%03d.\n", commentId, postId);
+        printf(RED "Komentar #%d tidak ditemukan pada post P%03d.\n" RESET, commentId, postId);
         return;
     }
 
     if (target->author_id != loggedInUser->id) {
-        printf("Anda hanya dapat menghapus komentar milik Anda sendiri.\n");
+        printf(RED "Anda hanya dapat menghapus komentar milik Anda sendiri.\n" RESET);
         return;
     }
 
-    printf("Yakin ingin menghapus komentar #%d dan semua balasan di bawahnya?\n(Y/N) >> ", commentId);
+    printf(YELLOW "Yakin ingin menghapus komentar #%d dan semua balasan di bawahnya?\n" RESET, commentId);
+    printf(CYAN "(Y/N) >> " RESET);
     char buff[4];
     cli_getInput(buff, sizeof(buff));
     str_trim(buff);
     if (buff[0] == 'Y' || buff[0] == 'y') {
         comment_removeFromParent(target);
         comment_delete(target);
-        printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentId);
+        printf(GREEN "Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n" RESET, commentId);
     } else {
-        printf("Penghapusan komentar dibatalkan.\n");
+        printf(CYAN "Penghapusan komentar dibatalkan.\n" RESET);
     }
 }

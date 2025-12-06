@@ -29,8 +29,10 @@ void app_handleCommand(char *args, int argsCount) {
     char mainCommand[MAX_INPUT];
     cli_getKata(args, 0, mainCommand);
 
-    if (str_compare(mainCommand, "q") == 0 || str_compare(mainCommand, "QUIT") == 0) run = false;
-
+    if (str_compare(mainCommand, "q") == 0 || str_compare(mainCommand, "QUIT") == 0){
+        printf(YELLOW "Terima kasih telah menggunakan Groddit! Sampai jumpa lagi!\n" RESET);
+        run = false;
+    }
     // AUTHENTICATION COMMANDS
     // --------------------------------------------------
 

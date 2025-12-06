@@ -13,6 +13,7 @@
 #include "auth_handler.h"
 
 #include "cli_parser.h"
+#include "color.h"
 #include "string_utils.h"
 #include "user_interface.h"
 
@@ -34,9 +35,9 @@ void comment_printRecursive(Comment *comment, const char *prefix, boolean isLast
     char tsBuf[TIME_STAMP_LENGTH];
     timeStamp_toString(comment->created_at, tsBuf);
 
-    printf("%s%s══ [%s] %s\n", prefix, connector, idLabel, author->username);
-    printf("%s%s%s\n", prefix, pad, comment->content);
-    printf("%s%s" GREY "Created at: %s | ↑ %d ↓ %d\n" RESET, prefix, pad, tsBuf, comment->upvotes, comment->downvotes);
+    printf(CYAN "%s%s══ " RESET BOLD "[%s] " YELLOW "%s\n" RESET, prefix, connector, idLabel, author->username);
+    printf(WHITE "%s%s%s\n" RESET, prefix, pad, comment->content);
+    printf("%s%s" GREY "📅 %s | " GREEN "↑ %d " RESET GREY "| " RED "↓ %d\n" RESET, prefix, pad, tsBuf, comment->upvotes, comment->downvotes);
 
     if (comment->replies == NULL || comment->replies->length == 0) {
         return;
@@ -73,7 +74,6 @@ int parsePostId(const char *idToken) {
     return pid;
 }
 
-
 void post_handleCreate() {
     if (loggedInUser == NULL) {
         printf(RED "Anda harus login terlebih dahulu untuk membuat post!\n" RESET);
@@ -93,11 +93,8 @@ void post_handleCreate() {
         return;
     }
 
-
-
-    printf("Masukkan nama Subgroddit >> ");
+    printf(CYAN "Masukkan nama Subgroddit >> " RESET);
     cli_getInput(buf, sizeof(buf));
-
 
     Subgroddit *sg = subgroddit_getByName(buf);
 
@@ -108,7 +105,7 @@ void post_handleCreate() {
     }
 
     char title[TITLE_MAX_LENGTH];
-    printf("Masukkan judul post >> ");
+    printf(CYAN "Masukkan judul post >> " RESET);
     cli_getInput(title, sizeof(title));
     str_trim(title);
     if (title[0] == '\0') {
@@ -117,7 +114,7 @@ void post_handleCreate() {
     }
 
     char content[CONTENT_MAX_LENGTH];
-    printf("Masukkan konten post >> ");
+    printf(CYAN "Masukkan konten post >> " RESET);
     cli_getInput(content, sizeof(content));
     str_trim(content);
     if (content[0] == '\0') {
@@ -136,12 +133,12 @@ void post_handleCreate() {
     post_addContent(p, title, content, 0, 0);
     post_addToSubgroddit(p);
 
-    printf(GREEN "Post berhasil dibuat dengan ID: P%03d di Subgroddit %s!\n" RESET, newId, sg->name);
+    printf(GREEN "Post berhasil dibuat dengan ID: " BOLD "P%03d" RESET GREEN " di Subgroddit " BOLD "%s" RESET GREEN "!\n" RESET, newId, sg->name);
 }
 
 void post_handleView(const char *idToken) {
     if (loggedInUser == NULL) {
-        printf("Anda harus login untuk melihat post!\n");
+        printf(RED "Anda harus login untuk melihat post!\n" RESET);
         return;
     }
 
@@ -154,7 +151,7 @@ void post_handleView(const char *idToken) {
 
     Post *p = post_getById(pid);
     if (p == NULL) {
-        printf("Post dengan ID %s tidak ditemukan.\n", idToken);
+        printf(RED "Post dengan ID %s tidak ditemukan.\n" RESET, idToken);
         return;
     }
 
@@ -174,17 +171,21 @@ void post_handleView(const char *idToken) {
     char tsBuf[20];
     timeStamp_toString(p->created_at, tsBuf);
 
-    ui_printSeparatorHalf();
-    printf(BOLD"SUBGRODDIT %s\n", sg->name);
-    printf("[P%03d] %s\n" RESET, p->id, p->title);
-    printf("       by %s\n", author->username);
-    printf("%s\n", p->content);
-    printf(GREY "Created at: %s | ↑ %d ↓ %d\n" RESET, tsBuf, p->upvotes, p->downvotes);
-    ui_printSeparatorHalf();
+    printf(CYAN "════════════════════════════════════════════════════════════════════════════\n" RESET);
+    printf(MAGENTA "SUBGRODDIT: " BOLD "%s\n" RESET, sg->name);
+    printf(CYAN "────────────────────────────────────────────────────────────────────────────\n" RESET);
+    printf(BOLD YELLOW "[P%03d] %s\n" RESET, p->id, p->title);
+    printf(GREY "       oleh " BOLD "%s\n" RESET, author->username);
+    printf(CYAN "────────────────────────────────────────────────────────────────────────────\n" RESET);
+    printf(WHITE "%s\n" RESET, p->content);
+    printf(CYAN "────────────────────────────────────────────────────────────────────────────\n" RESET);
+    printf(GREY "%s | " GREEN "↑ %d " RESET GREY "| " RED "↓ %d\n" RESET, tsBuf, p->upvotes, p->downvotes);
+    printf(CYAN "════════════════════════════════════════════════════════════════════════════\n" RESET);
 
-    printf(BOLD"KOMENTAR\n" RESET);
+    printf(BOLD "\nKOMENTAR\n" RESET);
+    printf(CYAN "────────────────────────────────────────────────────────────────────────────\n" RESET);
     if (p->comments == NULL || p->comments->length == 0) {
-        printf("(Belum ada komentar)\n");
+        printf(GREY "(Belum ada komentar)\n" RESET);
         return;
     }
 
@@ -199,7 +200,7 @@ void post_handleView(const char *idToken) {
 
 void post_handleDelete(const char *idToken) {
     if (loggedInUser == NULL) {
-        printf("Anda harus login untuk menghapus post!\n");
+        printf(RED "Anda harus login untuk menghapus post!\n" RESET);
         return;
     }
 
@@ -212,16 +213,17 @@ void post_handleDelete(const char *idToken) {
 
     Post *p = post_getById(pid);
     if (p == NULL) {
-        printf("Post dengan ID %s tidak ditemukan.\n", idToken);
+        printf(RED "Post dengan ID %s tidak ditemukan.\n" RESET, idToken);
         return;
     }
 
     if (p->author_id != loggedInUser->id) {
-        printf("Anda bukan pemilik post ini.\n");
+        printf(RED "Anda bukan pemilik post ini.\n" RESET);
         return;
     }
 
-    printf("Yakin hapus [%s] \"%s\"?\n(Y/N) >> ", idToken, p->title);
+    printf(YELLOW "Yakin hapus [%s] \"%s\"?\n" RESET, idToken, p->title);
+    printf(CYAN "(Y/N) >> " RESET);
     char ans[8];
     cli_getInput(ans, sizeof(ans));
 
@@ -229,7 +231,7 @@ void post_handleDelete(const char *idToken) {
         post_delete(pid);
         printf(GREEN "Post %s berhasil dihapus.\n" RESET, idToken);
     } else {
-        printf( GREEN"Dibatalkan.\n" RESET);
+        printf(CYAN "Penghapusan dibatalkan.\n" RESET);
     }
 }
 
